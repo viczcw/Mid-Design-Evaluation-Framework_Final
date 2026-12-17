@@ -2,11 +2,11 @@
 <!--
   Current prototype summary:
   - Expanded the guide from four routes to six: Start Here, Discover Implementation
-    Outcomes, Discover Interest Holders, Discover Evaluation Strategies, Develop
+    Outcomes, Interest Holders, Evaluation Strategies, Develop
     Your Evaluation Plan, and Resources.
   - Updated the primary navigation, hash routing, application page selection, and
     Start Here workflow to match the new four-step evaluation-planning sequence.
-  - Refined Discover Interest Holders with a concise source-bounded definition,
+  - Refined Interest Holders with a concise source-bounded definition,
     a legitimate-interest scaffold, reflection prompts, outcome-specific selections,
     and editable project examples and notes.
   - Added full-width, selectable, outcome-specific evaluation strategies from the
@@ -7579,6 +7579,44 @@
       .plan-toolbar-actions .button { width: 100%; }
     }
 
+
+    .guide-revisit-note {
+      background: var(--surface);
+      border-bottom: 1px solid var(--line);
+      color: var(--ink-soft);
+      padding: 8px 0;
+      font-size: 0.88rem;
+    }
+    .guide-readiness-wrapper:empty { display: none; }
+    .guide-readiness-notice {
+      margin: 16px 0 0;
+      padding: 15px 18px;
+      background: var(--notice);
+      border: 1px solid var(--notice-line);
+      border-radius: var(--radius);
+    }
+    .guide-readiness-notice p,
+    .guide-readiness-notice ul { margin: 5px 0 10px; }
+    .guide-readiness-actions {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px 14px;
+    }
+    .guide-readiness-actions .button { min-height: 36px; padding: 7px 12px; }
+    .guide-excluded-notice {
+      margin: 12px 0;
+      padding: 10px 14px;
+      border: 1px solid var(--line-strong);
+      background: var(--surface);
+      border-radius: 10px;
+      font-size: .88rem;
+    }
+    .guide-excluded-notice p { margin: 0 0 5px; }
+    @media print {
+      .guide-revisit-note, .guide-readiness-wrapper, .guide-excluded-notice { display:none !important; }
+    }
+
   </style>
 </head>
 
@@ -7596,13 +7634,13 @@
 
     const NAVIGATION = [
       { id: "start", label: "Start Here" },
-      { id: "outcomes", label: "Discover Implementation Outcomes" },
-      { id: "interest-holders", label: "Discover Interest Holders" },
+      { id: "outcomes", label: "Implementation Outcomes" },
+      { id: "interest-holders", label: "Interest Holders" },
       {
         id: "evaluation-strategies",
-        label: "Discover Evaluation Strategies",
+        label: "Evaluation Strategies",
       },
-      { id: "final-plan", label: "Develop Your Evaluation Plan" },
+      { id: "final-plan", label: "Working Evaluation Plan" },
       { id: "resources", label: "Resources" },
     ];
 
@@ -7617,35 +7655,35 @@
     const GUIDE_STEPS = [
       {
         number: "1",
-        title: "Discover Implementation Outcomes",
+        title: "Implementation Outcomes",
         description:
           "Understand what different implementation outcomes mean, why they matter during mid-design, and what to consider as your design develops.",
         route: "outcomes",
-        linkLabel: "Discover Outcomes",
+        linkLabel: "Implementation Outcomes",
       },
       {
         number: "2",
-        title: "Discover Interest Holders",
+        title: "Interest Holders",
         description:
           "Identify whose perspectives can help you understand the implementation outcomes that are relevant to your project.",
         route: "interest-holders",
-        linkLabel: "Discover Interest Holders",
+        linkLabel: "Interest Holders",
       },
       {
         number: "3",
-        title: "Discover Evaluation Strategies",
+        title: "Evaluation Strategies",
         description:
           "Consider approaches for gathering evidence from the interest holders connected to your selected outcomes.",
         route: "evaluation-strategies",
-        linkLabel: "Discover Evaluation Strategies",
+        linkLabel: "Evaluation Strategies",
       },
       {
         number: "4",
-        title: "Develop Your Evaluation Plan",
+        title: "Working Evaluation Plan",
         description:
           "Bring your selections together into a project-specific working plan. Review, refine, and customize it as your project develops.",
         route: "final-plan",
-        linkLabel: "Develop Your Evaluation Plan",
+        linkLabel: "Working Evaluation Plan",
       },
     ];
 
@@ -8480,8 +8518,8 @@
           },
           {
             text:
-              "When your starting plan feels coherent, continue to Develop Your Evaluation Plan to review and refine the full plan in one place.",
-            italicPhrases: ["Develop Your Evaluation Plan"],
+              "When your starting plan feels coherent, continue to Working Evaluation Plan to review and refine the full plan in one place.",
+            italicPhrases: ["Working Evaluation Plan"],
           },
         ],
       },
@@ -11184,8 +11222,8 @@
                 </div>
 
                 <div className="workflow-node guide-overview-node">
-                  <span>Guide Step 1</span>
-                  <strong>Discover Implementation Outcomes</strong>
+
+                  <strong>Implementation Outcomes</strong>
                   <p>
                     Understand what different implementation outcomes mean, why they matter during mid-design, and what to consider as your design develops.
                   </p>
@@ -11196,8 +11234,8 @@
                 </div>
 
                 <div className="workflow-node guide-overview-node">
-                  <span>Guide Step 2</span>
-                  <strong>Discover Interest Holders</strong>
+
+                  <strong>Interest Holders</strong>
                   <p>
                     Identify whose perspectives can help you understand the implementation outcomes that are relevant to your project.
                   </p>
@@ -11208,8 +11246,8 @@
                 </div>
 
                 <div className="workflow-node guide-overview-node">
-                  <span>Guide Step 3</span>
-                  <strong>Discover Evaluation Strategies</strong>
+
+                  <strong>Evaluation Strategies</strong>
                   <p>
                     Consider approaches for gathering evidence from the interest holders connected to your selected outcomes.
                   </p>
@@ -11220,8 +11258,8 @@
                 </div>
 
                 <div className="workflow-node guide-overview-node">
-                  <span>Guide Step 4</span>
-                  <strong>Develop Your Evaluation Plan</strong>
+
+                  <strong>Working Evaluation Plan</strong>
                   <p>
                     Bring your selections together into a project-specific working plan. Review, refine, and customize it as your project develops.
                   </p>
@@ -11240,18 +11278,19 @@
                 eyebrow="Recommended path"
                 title="How to use this guide"
               >
-                Move through four connected steps: discover outcomes, identify
+                Explore four connected activities: select implementation outcomes, identify
                 relevant interest holders, consider evaluation strategies, and
-                develop a working evaluation plan for your project.
+                develop a working evaluation plan. You can revisit any activity as
+                your design evolves.
               </SectionHeading>
 
               <div className="step-flow">
                 <article className="step-card">
                   <div className="step-card-layout">
                     <div className="step-card-copy">
-                      <div className="step-number">Guide Step 1</div>
 
-                      <h3>Discover Implementation Outcomes</h3>
+
+                      <h3>Implementation Outcomes</h3>
 
                       <p>
                         Understand what different implementation outcomes
@@ -11269,7 +11308,7 @@
                       </ul>
 
                       <PageLink route="outcomes">
-                        Discover Outcomes
+                        Implementation Outcomes
                         <span aria-hidden="true">→</span>
                       </PageLink>
                     </div>
@@ -11300,8 +11339,8 @@
                 <a
                   className="flow-arrow"
                   href="#guide-step-2"
-                  aria-label="Continue to Guide Step 2"
-                  title="Continue to Guide Step 2"
+                  aria-label="Continue to Interest Holders"
+                  title="Continue to Interest Holders"
                   onClick={(event) =>
                     scrollToGuideStep(event, "guide-step-2")
                   }
@@ -11315,9 +11354,9 @@
                 >
                   <div className="step-card-layout">
                     <div className="step-card-copy">
-                      <div className="step-number">Guide Step 2</div>
 
-                      <h3>Discover Interest Holders</h3>
+
+                      <h3>Interest Holders</h3>
 
                       <p>
                         Identify whose perspectives can help you understand
@@ -11332,7 +11371,7 @@
                       </ul>
 
                       <PageLink route="interest-holders">
-                        Discover Interest Holders
+                        Interest Holders
                         <span aria-hidden="true">→</span>
                       </PageLink>
                     </div>
@@ -11361,8 +11400,8 @@
                 <a
                   className="flow-arrow"
                   href="#guide-step-3"
-                  aria-label="Continue to Guide Step 3"
-                  title="Continue to Guide Step 3"
+                  aria-label="Continue to Evaluation Strategies"
+                  title="Continue to Evaluation Strategies"
                   onClick={(event) =>
                     scrollToGuideStep(event, "guide-step-3")
                   }
@@ -11376,9 +11415,9 @@
                 >
                   <div className="step-card-layout">
                     <div className="step-card-copy">
-                      <div className="step-number">Guide Step 3</div>
 
-                      <h3>Discover Evaluation Strategies</h3>
+
+                      <h3>Evaluation Strategies</h3>
 
                       <p>
                         Consider approaches for gathering evidence from the
@@ -11392,7 +11431,7 @@
                       </ul>
 
                       <PageLink route="evaluation-strategies">
-                        Discover Evaluation Strategies
+                        Evaluation Strategies
                         <span aria-hidden="true">→</span>
                       </PageLink>
                     </div>
@@ -11420,8 +11459,8 @@
                 <a
                   className="flow-arrow"
                   href="#guide-step-4"
-                  aria-label="Continue to Guide Step 4"
-                  title="Continue to Guide Step 4"
+                  aria-label="Continue to Working Evaluation Plan"
+                  title="Continue to Working Evaluation Plan"
                   onClick={(event) =>
                     scrollToGuideStep(event, "guide-step-4")
                   }
@@ -11435,9 +11474,9 @@
                 >
                   <div className="step-card-layout">
                     <div className="step-card-copy">
-                      <div className="step-number">Guide Step 4</div>
 
-                      <h3>Develop Your Evaluation Plan</h3>
+
+                      <h3>Working Evaluation Plan</h3>
 
                       <p>
                         Bring your selections together into a project-specific
@@ -11452,7 +11491,7 @@
                       </ul>
 
                       <PageLink route="final-plan">
-                        Develop Your Evaluation Plan
+                        Working Evaluation Plan
                         <span aria-hidden="true">→</span>
                       </PageLink>
 
@@ -11516,7 +11555,7 @@
                     aria-labelledby={`instruction-step-${step.number}-title`}
                   >
                     <div className="step-number">
-                      Guide Step {step.number}
+                      Activity {step.number}
                     </div>
 
                     <h3 id={`instruction-step-${step.number}-title`}>
@@ -12007,6 +12046,62 @@
       .map((id) => OUTCOMES.find((outcome) => outcome.id === id))
       .filter(Boolean);
 
+    function ProjectReadinessNotice({ route, project }) {
+      if (!["interest-holders", "evaluation-strategies", "final-plan"].includes(route)) return null;
+      const selected = OUTCOME_DISPLAY_ITEMS.filter((outcome) =>
+        project.implementationOutcomeSelections.includes(outcome.id)
+      );
+      const missingHolders = selected.filter((outcome) =>
+        !(project.interestHolderSelections[outcome.id] || []).length &&
+        !(project.customInterestHolderSelections[outcome.id] || []).length
+      );
+      const missingStrategies = selected.filter((outcome) =>
+        !Object.values(project.evaluationStrategySelections[outcome.id] || {})
+          .some((strategies) => strategies.length > 0)
+      );
+      const showHolders = route !== "interest-holders" && missingHolders.length > 0;
+      const showStrategies = route === "final-plan" && missingStrategies.length > 0;
+      if (selected.length > 0 && !showHolders && !showStrategies) return null;
+      const targetId = {
+        "interest-holders": "potential-interest-holders-title",
+        "evaluation-strategies": "evaluation-strategies-content",
+        "final-plan": "evaluation-plan-builder-content",
+      }[route];
+      return (
+        <aside className="guide-readiness-notice" aria-label="Project selection guidance">
+          <strong>{selected.length === 0 ? "No implementation outcomes selected yet" : "Your working plan has selections to review"}</strong>
+          {selected.length === 0 ? (
+            <p>Choose outcomes relevant to your project in Implementation Outcomes, or explore the options on this page and add an outcome directly.</p>
+          ) : (
+            <ul>
+              {showHolders && <li>No interest holders selected for: {missingHolders.map((outcome) => outcome.name).join(", ")}.</li>}
+              {showStrategies && <li>No evaluation strategies selected for: {missingStrategies.map((outcome) => outcome.name).join(", ")}.</li>}
+            </ul>
+          )}
+          <div className="guide-readiness-actions">
+            {selected.length === 0 && <PageLink route="outcomes" secondary>Go to Implementation Outcomes</PageLink>}
+            {showHolders && <PageLink route="interest-holders" secondary>Go to Interest Holders</PageLink>}
+            {showStrategies && <PageLink route="evaluation-strategies" secondary>Go to Evaluation Strategies</PageLink>}
+            <button type="button" className="text-action-button" onClick={() => {
+              const target = document.getElementById(targetId);
+              target?.scrollIntoView({ behavior: "smooth", block: "start" });
+              if (target) { target.setAttribute("tabindex", "-1"); target.focus({ preventScroll: true }); }
+            }}>Continue exploring ↓</button>
+          </div>
+        </aside>
+      );
+    }
+
+    function ExcludedOutcomeNotice({ included, onInclude }) {
+      if (included) return null;
+      return (
+        <div className="guide-excluded-notice">
+          <p><strong>Not included in the working plan.</strong> Existing choices and notes are kept as a draft in your editable project. Mark this outcome as relevant to include its selections in the printed plan.</p>
+          <button type="button" className="text-action-button" onClick={onInclude}>Include this outcome</button>
+        </div>
+      );
+    }
+
     function ExploreOutcomesPage({
       implementationOutcomeSelections,
       onToggleImplementationOutcome,
@@ -12074,10 +12169,10 @@
             aria-labelledby="outcomes-page-title"
           >
             <div className="container">
-              <div className="eyebrow">Guide Step 1</div>
+
 
               <h1 id="outcomes-page-title">
-                Discover Implementation Outcomes
+                Implementation Outcomes
               </h1>
 
               <p className="lede">
@@ -12127,7 +12222,7 @@
                     ?.scrollIntoView({ behavior: "smooth", block: "start" })
                 }
               >
-                Discover Implementation Outcomes
+                Implementation Outcomes
                 <span className="scroll-arrow" aria-hidden="true">↓</span>
               </button>
             </div>
@@ -12424,7 +12519,7 @@
                 <div className="next-step-back">
                   <PageLink route="start" secondary>
                     <span aria-hidden="true">←</span>
-                    Back to Home
+                    Back to Start Here
                   </PageLink>
                 </div>
                 <div className="next-step-copy">
@@ -12435,7 +12530,7 @@
                   </h2>
                   <p>
                     Your implementation-outcome selections will carry forward to
-                    Develop Your Evaluation Plan, where you can review and refine
+                    Working Evaluation Plan, where you can review and refine
                     them as your project and evaluation plan develop.
                   </p>
                 </div>
@@ -12474,7 +12569,7 @@
             aria-labelledby={`${pageId}-page-title`}
           >
             <div className="container">
-              <div className="eyebrow">Guide Step {step}</div>
+              <div className="eyebrow">Activity {step}</div>
 
               <h1 id={`${pageId}-page-title`}>{title}</h1>
 
@@ -12760,7 +12855,7 @@
                         </label>
                       ) : group.note ? <p>{group.note}</p> : null}
                       {selectedOutcomeNames.length > 0 && (
-                        <span className="custom-interest-holder-meta">In plan for: {selectedOutcomeNames.join(", ")}</span>
+                        <span className="custom-interest-holder-meta">Associated with: {selectedOutcomeNames.join(", ")}</span>
                       )}
                     </div>
                     <div className="custom-interest-holder-actions">
@@ -12976,25 +13071,17 @@
       const selectedCustomForOutcome = new Set(
         customInterestHolderSelections[selectedOutcome.id] || []
       );
-      const builtInSelectionCount = Object.values(
-        interestHolderSelections
-      ).reduce(
-        (total, outcomeSelections) =>
-          total + outcomeSelections.length,
-        0
-      );
-      const customSelectionCount = Object.values(
-        customInterestHolderSelections
-      ).reduce(
-        (total, outcomeSelections) =>
-          total + outcomeSelections.length,
-        0
-      );
+      const includedOutcomeIds = new Set(implementationOutcomeSelections || []);
+      const builtInSelectionCount = OUTCOMES.reduce((total, outcome) =>
+        total + (includedOutcomeIds.has(outcome.id) ? (interestHolderSelections[outcome.id] || []).length : 0), 0);
+      const customSelectionCount = OUTCOMES.reduce((total, outcome) =>
+        total + (includedOutcomeIds.has(outcome.id) ? (customInterestHolderSelections[outcome.id] || []).length : 0), 0);
       const totalSelections =
         builtInSelectionCount + customSelectionCount;
       const outcomesWithSelections = OUTCOMES.filter((outcome) =>
-        (interestHolderSelections[outcome.id] || []).length > 0 ||
-        (customInterestHolderSelections[outcome.id] || []).length > 0
+        includedOutcomeIds.has(outcome.id) &&
+        ((interestHolderSelections[outcome.id] || []).length > 0 ||
+        (customInterestHolderSelections[outcome.id] || []).length > 0)
       ).length;
       const activeOutcomeSelectionCount =
         selectedForOutcome.size + selectedCustomForOutcome.size;
@@ -13057,10 +13144,10 @@
             aria-labelledby="interest-holders-page-title"
           >
             <div className="container">
-              <div className="eyebrow">Guide Step 2</div>
+
 
               <h1 id="interest-holders-page-title">
-                Discover Interest Holders
+                Interest Holders
               </h1>
 
               <p className="lede">
@@ -13310,6 +13397,7 @@
                     </label>
                   </div>
 
+                  <ExcludedOutcomeNotice included={isSelectedForPlan} onInclude={() => onToggleImplementationOutcome(selectedOutcome.id)} />
                   <p className="recommendation-intro-copy">
                     These interest holders are recommended starting points for evaluating {selectedOutcome.name}.
                     Select those relevant to your project and adapt your selections to your project context.
@@ -13469,8 +13557,7 @@
                     to your priority outcomes, continue to Evaluation Strategies.
                   </h2>
                   <p>
-                    Your interest-holder selections will carry forward to Develop
-                    Your Evaluation Plan, where you can review and refine them as
+                    Your interest-holder selections will carry forward to Working Evaluation Plan, where you can review and refine them as
                     your project and evaluation plan develop.
                   </p>
                 </div>
@@ -13607,6 +13694,7 @@
       outcomeId,
       isSelected,
       selectedPromptIds,
+      customPrompts = [],
       note,
       onToggle,
       onTogglePrompt,
@@ -13676,7 +13764,7 @@
                 />
               </h4>
               <div className="strategy-category-count">
-                {selectedPrompts.size} of {prompts.length} selected
+                {selectedPrompts.size} of {prompts.length} suggested prompts selected; {customPrompts.length} custom
               </div>
             </div>
 
@@ -13712,6 +13800,18 @@
                 );
               })}
             </div>
+            {customPrompts.length > 0 && (
+              <div className="plan-selected-prompts">
+                <h4>Project-specific interview prompts</h4>
+                {customPrompts.map((prompt) => (
+                  <div className="plan-prompt-card" key={prompt.id}>
+                    <strong>{prompt.title || "Project-specific prompt"}</strong>
+                    <p>{prompt.question}</p>
+                  </div>
+                ))}
+                <p><a href="#final-plan">Edit project-specific prompts in Working Evaluation Plan.</a></p>
+              </div>
+            )}
           </div>
           )}
 
@@ -13746,14 +13846,15 @@
       evaluationStrategyNotes,
       onUpdateEvaluationStrategyNote,
       interviewPromptSelections,
+      customInterviewPrompts,
       onToggleInterviewPrompt,
       reflectionNote,
       onChangeReflectionNote,
     }) {
       const [selectedOutcomeId, setSelectedOutcomeId] = useState(() =>
-        OUTCOMES.find((outcome) =>
+        OUTCOME_DISPLAY_ITEMS.find((outcome) =>
           (implementationOutcomeSelections || []).includes(outcome.id)
-        )?.id || OUTCOMES[0].id
+        )?.id || OUTCOME_DISPLAY_ITEMS[0].id
       );
       const [showInterviewPromptWarning, setShowInterviewPromptWarning] =
         useState(false);
@@ -13769,25 +13870,16 @@
         evaluationStrategyNotes[selectedOutcome.id] || {};
       const promptsForOutcome =
         interviewPromptSelections[selectedOutcome.id] || [];
-      const totalSelections = Object.values(
-        evaluationStrategySelections
-      ).reduce(
-        (total, outcomeSelections) =>
-          total +
-          Object.values(outcomeSelections).reduce(
-            (outcomeTotal, groupSelections) =>
-              outcomeTotal + groupSelections.length,
-            0
-          ),
-        0
-      );
-      const totalPromptSelections = Object.values(
-        interviewPromptSelections
-      ).reduce(
-        (total, promptSelections) =>
-          total + promptSelections.length,
-        0
-      );
+      const includedOutcomeIds = new Set(implementationOutcomeSelections || []);
+      const totalSelections = OUTCOMES.reduce((total, outcome) =>
+        total + (includedOutcomeIds.has(outcome.id)
+          ? Object.values(evaluationStrategySelections[outcome.id] || {}).reduce((sum, group) => sum + group.length, 0)
+          : 0), 0);
+      const totalPromptSelections = OUTCOMES.reduce((total, outcome) =>
+        total + (includedOutcomeIds.has(outcome.id) &&
+          (evaluationStrategySelections[outcome.id]?.qualitative || []).includes(INTERVIEW_STRATEGY.id)
+          ? (interviewPromptSelections[outcome.id] || []).length + (customInterviewPrompts[outcome.id] || []).length
+          : 0), 0);
       const selectedOutcomeIds = new Set(
         implementationOutcomeSelections || []
       );
@@ -13813,27 +13905,27 @@
         let nextIndex = currentIndex;
 
         if (event.key === "ArrowDown" || event.key === "ArrowRight") {
-          nextIndex = (currentIndex + 1) % OUTCOMES.length;
+          nextIndex = (currentIndex + 1) % OUTCOME_DISPLAY_ITEMS.length;
         } else if (
           event.key === "ArrowUp" ||
           event.key === "ArrowLeft"
         ) {
           nextIndex =
-            (currentIndex - 1 + OUTCOMES.length) %
-            OUTCOMES.length;
+            (currentIndex - 1 + OUTCOME_DISPLAY_ITEMS.length) %
+            OUTCOME_DISPLAY_ITEMS.length;
         } else if (event.key === "Home") {
           nextIndex = 0;
         } else if (event.key === "End") {
-          nextIndex = OUTCOMES.length - 1;
+          nextIndex = OUTCOME_DISPLAY_ITEMS.length - 1;
         } else {
           return;
         }
 
         event.preventDefault();
-        selectOutcome(OUTCOMES[nextIndex].id);
+        selectOutcome(OUTCOME_DISPLAY_ITEMS[nextIndex].id);
         document
           .getElementById(
-            `strategy-outcome-tab-${OUTCOMES[nextIndex].id}`
+            `strategy-outcome-tab-${OUTCOME_DISPLAY_ITEMS[nextIndex].id}`
           )
           ?.focus();
       }
@@ -13873,7 +13965,7 @@
           const selectedPrompts =
             interviewPromptSelections[outcome.id] || [];
 
-          return interviewIsSelected && selectedPrompts.length === 0;
+          return includedOutcomeIds.has(outcome.id) && interviewIsSelected && selectedPrompts.length === 0 && (customInterviewPrompts[outcome.id] || []).length === 0;
         });
       }
 
@@ -13931,10 +14023,10 @@
             aria-labelledby="evaluation-strategies-page-title"
           >
             <div className="container">
-              <div className="eyebrow">Guide Step 3</div>
+
 
               <h1 id="evaluation-strategies-page-title">
-                Discover Evaluation Strategies
+                Evaluation Strategies
               </h1>
 
               <p className="lede">
@@ -13977,7 +14069,7 @@
                     ?.scrollIntoView({ behavior: "smooth", block: "start" })
                 }
               >
-                Discover Evaluation Strategies
+                Evaluation Strategies
                 <span className="scroll-arrow" aria-hidden="true">↓</span>
               </button>
             </div>
@@ -14108,6 +14200,7 @@
                     </label>
                   </div>
 
+                  <ExcludedOutcomeNotice included={isSelectedForPlan} onInclude={() => onToggleImplementationOutcome(selectedOutcome.id)} />
                   <div className="strategy-methodology-reminder">
                     <p>
                       <strong>Qualitative strategies</strong> can help explain context,
@@ -14177,6 +14270,7 @@
                                   INTERVIEW_STRATEGY.id
                                 )}
                                 selectedPromptIds={promptsForOutcome}
+                                customPrompts={customInterviewPrompts[selectedOutcome.id] || []}
                                 note={
                                   notesForOutcome[
                                     INTERVIEW_STRATEGY.id
@@ -14249,12 +14343,11 @@
                 <div className="next-step-copy">
                   <h2>
                     When you have identified the evaluation strategies you want
-                    to include in your plan, continue to Develop Your Evaluation
-                    Plan.
+                    to include in your plan, continue to Working Evaluation Plan.
                   </h2>
                   <p>
                     Your evaluation-strategy selections will carry forward to
-                    Develop Your Evaluation Plan, where you can review and refine
+                    Working Evaluation Plan, where you can review and refine
                     them as your project and evaluation plan develop.
                   </p>
                 </div>
@@ -14265,7 +14358,7 @@
                     type="button"
                     onClick={handleContinueToFinalPlan}
                   >
-                    Develop Your Evaluation Plan
+                    Working Evaluation Plan
                     <span aria-hidden="true">→</span>
                   </button>
                 </div>
@@ -14302,7 +14395,7 @@
                       Interview Prompts are selected for the following implementation
                       outcome{missingInterviewPromptOutcomes.length === 1 ? "" : "s"}.
                       Would you like to return and select prompts, or continue to
-                      Develop Your Evaluation Plan without them?
+                      Working Evaluation Plan without them?
                     </p>
                     <ul className="interview-prompt-warning-outcomes">
                       {missingInterviewPromptOutcomes.map((outcome) => (
@@ -14938,7 +15031,7 @@
       return (
         <div className="plan-print-only">
           <header className="plan-print-report-header">
-            <h1>Mid-Design Evaluation Plan</h1>
+            <h1>Mid-Design Working Evaluation Plan</h1>
             {projectName.trim() && <p className="plan-print-project-name"><strong>Project / Team:</strong> {projectName}</p>}
             <p>
               Working plan developed using the Mid-Design Evaluation Guide.
@@ -15382,8 +15475,8 @@
             aria-labelledby="develop-plan-page-title"
           >
             <div className="container">
-              <div className="eyebrow">Guide Step 4</div>
-              <h1 id="develop-plan-page-title">Develop Your Evaluation Plan</h1>
+
+              <h1 id="develop-plan-page-title">Working Evaluation Plan</h1>
 
               <p className="lede">
                 <em>The Evaluation Plan Builder</em> brings together the implementation outcomes,
@@ -15412,7 +15505,7 @@
                     ?.scrollIntoView({ behavior: "smooth", block: "start" })
                 }
               >
-                Develop Your Evaluation Plan
+                Working Evaluation Plan
                 <span className="scroll-arrow" aria-hidden="true">↓</span>
               </button>
             </div>
@@ -15594,7 +15687,7 @@
                         }}>Save &amp; Print Plan</button>
                         <a className="button secondary" href="#resources">Continue to Resources</a>
                         <button type="button" className="text-action-button quiet"
-                          onClick={() => setShowSaveReminder(false)}>Stay on Evaluation Plan</button>
+                          onClick={() => setShowSaveReminder(false)}>Stay on Working Evaluation Plan</button>
                       </div>
                     </section>
                   </div>
@@ -15642,6 +15735,7 @@
                           <p><CitationText text={activeOutcome.definition} /></p>
                         </header>
 
+                        <ExcludedOutcomeNotice included={selectedOutcomeSet.has(activeOutcome.id)} onInclude={() => onToggleImplementationOutcome(activeOutcome.id)} />
                         <section className="plan-content-section" aria-labelledby={`plan-holders-${activeOutcome.id}`}>
                           <div className="plan-section-heading">
                             <h3 id={`plan-holders-${activeOutcome.id}`}>Interest holders</h3>
@@ -16290,7 +16384,7 @@
                 <div className="next-step-back">
                   <PageLink route="final-plan" secondary>
                     <span aria-hidden="true">←</span>
-                    Back to Evaluation Plan
+                    Back to Working Evaluation Plan
                   </PageLink>
                 </div>
 
@@ -16315,7 +16409,9 @@
 
     const MID_DESIGN_PROJECT_FORMAT = "mid-design-evaluation-guide-project";
     const MID_DESIGN_PROJECT_VERSION = 1;
-    const MID_DESIGN_STORAGE_KEY = "mid-design-evaluation-guide:project:v1";
+    // Separate Final guide drafts from the Round 3 site's browser storage.
+    // Existing v1 JSON files remain compatible and can be imported explicitly.
+    const MID_DESIGN_STORAGE_KEY = "mid-design-evaluation-guide:final:project:v1";
     const EMPTY_PROJECT = {
       projectName: "",
       implementationOutcomeSelections: [],
@@ -16436,16 +16532,14 @@
       };
 
       useEffect(() => {
-        setSaveStatus("saving");
-        const timer = window.setTimeout(() => {
-          try {
-            window.localStorage.setItem(MID_DESIGN_STORAGE_KEY, packageProject(projectData));
-            setSaveStatus("saved");
-          } catch (error) {
-            setSaveStatus("unavailable");
-          }
-        }, 350);
-        return () => window.clearTimeout(timer);
+        // Save each committed edit instead of dropping a pending debounce on
+        // refresh or close. The single project record retains excluded drafts.
+        try {
+          window.localStorage.setItem(MID_DESIGN_STORAGE_KEY, packageProject(projectData));
+          setSaveStatus("saved");
+        } catch (error) {
+          setSaveStatus("unavailable");
+        }
       }, [projectName, implementationOutcomeSelections, interestHolderSelections,
           interestHolderDetails, customInterestHolderGroups, customInterestHolderSelections,
           evaluationStrategySelections, evaluationStrategyNotes, interviewPromptSelections,
@@ -16461,7 +16555,7 @@
           const url = URL.createObjectURL(data);
           const link = document.createElement("a");
           link.href = url;
-          link.download = `${filenameBase}-Project.json`;
+          link.download = `${filenameBase}-Working-Evaluation-Plan.json`;
           document.body.appendChild(link);
           link.click();
           link.remove();
@@ -16619,6 +16713,15 @@
       }
 
       function removeCustomInterestHolder(customId) {
+        const group = customInterestHolderGroups.find((item) => item.id === customId);
+        if (!group || !window.confirm(`Delete "${group.name}" from every outcome and remove its associated notes? To keep the group for later, use Remove from the current outcome instead.`)) return;
+        setInterestHolderDetails((currentDetails) => Object.fromEntries(
+          Object.entries(currentDetails).map(([outcomeId, details]) => {
+            const next = { ...details };
+            delete next[customId];
+            return [outcomeId, next];
+          })
+        ));
         setCustomInterestHolderGroups((currentGroups) =>
           currentGroups.filter((group) => group.id !== customId)
         );
@@ -16869,6 +16972,7 @@
               interviewPromptSelections
             }
             onToggleInterviewPrompt={toggleInterviewPrompt}
+            customInterviewPrompts={customInterviewPrompts}
             reflectionNote={evaluationStrategiesReflection}
             onChangeReflectionNote={setEvaluationStrategiesReflection}
           />
@@ -16928,6 +17032,12 @@
           <span className="visually-hidden" role="status" aria-live="polite">{projectNotice}</span>
 
           <main id="main-content" tabIndex="-1">
+            <div className="guide-revisit-note">
+              <div className="container">You can revisit any activity as your design evolves. Your choices and notes carry across the guide.</div>
+            </div>
+            <div className="container guide-readiness-wrapper">
+              <ProjectReadinessNotice route={route} project={projectData} />
+            </div>
             {currentPage}
           </main>
 
