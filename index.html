@@ -7573,6 +7573,34 @@
     .plan-review-criteria ul { padding-left:20px; margin:8px 0; }
     .plan-review-criteria li { margin:4px 0; }
     .plan-review-criteria p { margin:5px 0 0; color:var(--ink-soft); }
+    .plan-summary-grouped { padding:0; border:0; background:transparent; }
+    .plan-builder-section .plan-summary-grouped .plan-workspace-card {
+      border:1px solid var(--line-strong); border-top:4px solid var(--accent);
+      border-radius:var(--radius-large); padding:clamp(16px, 2.6vw, 27px); margin-top:16px;
+      --category-color:var(--accent-dark);
+    }
+    .plan-summary-grouped .plan-workspace-heading h2 { margin:0; }
+    .plan-summary-grouped .plan-workspace-heading .eyebrow { color:var(--accent-dark); }
+    .plan-summary-grouped .plan-section-heading h3 { margin:0; font-size:1.13rem; color:var(--accent-dark); }
+    .plan-summary-grouped .plan-content-section .plan-section-heading { margin-bottom:10px; }
+    .plan-summary-grouped .plan-summary-linked-heading, .plan-summary-linked-groups h4 { font-size:.86rem; font-weight:650; margin:9px 0 5px; color:var(--ink-soft); }
+    .plan-summary-grouped .plan-summary-touchpoint { margin:6px 0; border-left:0; border:1px solid var(--line); padding:10px 12px; border-radius:8px; }
+    .plan-summary-linked-groups ul { margin:0; padding-left:20px; }
+    .plan-summary-linked-groups li { margin:4px 0; }
+    .plan-summary-grouped .plan-empty-state { margin:8px 0 0; }
+    .plan-grouped-outcome-gaps {
+      border:1px solid var(--notice-line); border-radius:10px; padding:12px 14px;
+      background:var(--notice); margin:12px 0 16px;
+    }
+    .plan-grouped-outcome-gaps h4 { margin:0 0 6px; font-size:.88rem; color:var(--ink); }
+    .plan-grouped-outcome-gap { display:flex; justify-content:space-between; align-items:center; gap:8px; flex-wrap:wrap; padding:6px 0; }
+    .plan-grouped-outcome-gap + .plan-grouped-outcome-gap { border-top:1px solid var(--notice-line); }
+    .plan-grouped-outcome-gap strong { font-size:.85rem; }
+    .plan-grouped-outcome-gap p { margin:2px 0 0; font-size:.8rem; color:var(--ink-soft); }
+    .plan-outcome-gap-notice { margin:0 0 14px; font-size:.85rem; }
+    .plan-outcome-gap-notice .text-action-button { margin-left:8px; }
+    .plan-outcome-nav-copy { display:block; min-width:0; }
+    .plan-outcome-nav-review { display:block; font-size:.69rem; font-weight:600; color:var(--ink-soft); margin-top:3px; }
     .plan-summary-review-context { color:var(--ink-soft); font-size:.85rem; font-weight:550; margin:3px 0 0; }
     .plan-summary-review-label { color:var(--ink); background:var(--notice); border-radius:5px; padding:6px 8px; }
     .plan-refinement-worksheet { margin-top:22px; }
@@ -15867,16 +15895,34 @@
         strategyMap.get(key).push(touchpoint);
       });
       const edit = (point) => onEditStrategy(point.outcome.id, point.strategy.id);
+      const outcomeGaps = reviewItems.filter((item) => item.type === "outcome");
+      const renderOutcomeGaps = () => outcomeGaps.length > 0 && (
+        <section className="plan-grouped-outcome-gaps" aria-label="Included outcomes needing review">
+          <h4>Included outcomes needing review</h4>
+          {outcomeGaps.map((item) => (
+            <div className="plan-grouped-outcome-gap" key={item.key}>
+              <div>
+                <strong>{item.outcome.name}</strong>
+                <p>{item.issues.join("; ")}.</p>
+              </div>
+              <button className="text-action-button" type="button" onClick={() => onEditOutcome(item.outcome.id, undefined, item.targetSection)}>Review outcome →</button>
+            </div>
+          ))}
+        </section>
+      );
       const renderTouchpoint = (point, showHolders = true) => (
-        <article className={`plan-summary-touchpoint${showHolders ? " is-outcome-summary" : ""}`} key={point.key}>
-          <div className="plan-summary-touchpoint-heading">
+        <article className={showHolders ? "plan-content-section plan-summary-strategy-outcome" : "plan-summary-touchpoint"} key={point.key}>
+          <div className={`plan-summary-touchpoint-heading${showHolders ? " plan-section-heading" : ""}`}>
             {showHolders ? <div>
               <span className="plan-summary-level-label">Implementation outcome</span>
-              <h5 className="plan-summary-outcome-name">{point.outcome.name}</h5>
+              <h3>{point.outcome.name}</h3>
             </div> : <span className="plan-summary-strategy-name">{point.strategy.name}</span>}
             <button className="text-action-button" type="button" onClick={() => edit(point)}>Review strategy →</button>
           </div>
-          {showHolders && <p><strong>Interest holders:</strong> {point.holders.map((holder) => holder.label).join("; ") || "Not assigned yet"}</p>}
+          {showHolders && <div className="plan-summary-linked-groups">
+            <h4>Linked interest holders</h4>
+            {point.holders.length ? <ul>{point.holders.map((holder) => <li key={holder.id}>{holder.label}</li>)}</ul> : <p className="plan-empty-state">No interest holders assigned yet.</p>}
+          </div>}
           {point.isInterview && <p>{point.promptCount} interview {point.promptCount === 1 ? "prompt" : "prompts"} selected</p>}
           {point.note && <p className="plan-note-preview"><strong>Strategy notes:</strong> {point.note}</p>}
           {point.issues.length > 0 && <p className="plan-summary-review-label">Needs review: {point.issues.join("; ")}.</p>}
@@ -15914,21 +15960,25 @@
         </section>
       );
       if (view === "holder") return (
-        <section className="plan-summary-panel" aria-label="Working plan by interest holder">
+        <section className="plan-summary-panel plan-summary-grouped" aria-label="Working plan by interest holder">
           <h3>By interest holder</h3>
           <p>Review each selected group, its covered outcomes, and explicitly linked evaluation strategies. Each outcome retains its own context and touchpoints.</p>
+          {renderOutcomeGaps()}
           {holderMap.size ? [...holderMap.values()].map((holder) => (
-            <article className="plan-summary-card" key={holder.id}>
-              <h4>{holder.label}</h4>
+            <article className="plan-workspace-card plan-summary-card" key={holder.id}>
+              <header className="plan-workspace-heading">
+                <div className="eyebrow">Interest holder</div>
+                <h2>{holder.label}</h2>
+              </header>
               {holder.outcomes.map((outcome) => {
                 const points = touchpoints.filter((point) => point.outcome.id === outcome.id && point.holders.some((link) => link.id === holder.id));
                 const details = interestHolderDetails[outcome.id]?.[holder.id] || {};
                 const note = details.notes ?? customInterestHolderGroups.find((group) => group.id === holder.id)?.note ?? "";
-                return <section className="plan-summary-outcome" key={outcome.id}>
-                  <div className="plan-summary-touchpoint-heading">
+                return <section className="plan-content-section plan-summary-holder-outcome" key={outcome.id}>
+                  <div className="plan-section-heading plan-summary-touchpoint-heading">
                     <div>
                       <span className="plan-summary-level-label">Implementation outcome</span>
-                      <h5 className="plan-summary-outcome-name">{outcome.name}</h5>
+                      <h3>{outcome.name}</h3>
                     </div>
                     <button type="button" className="text-action-button" onClick={() => onEditOutcome(outcome.id)}>Edit outcome →</button>
                   </div>
@@ -15936,10 +15986,10 @@
                   {note && <p className="plan-note-preview"><strong>Notes:</strong> {note}</p>}
                   {points.length ? (
                     <div>
-                      <span className="plan-summary-level-label plan-summary-linked-label">Linked evaluation strategies</span>
+                      <h4 className="plan-summary-linked-heading">Linked evaluation strategies</h4>
                       {points.map((point) => renderTouchpoint(point, false))}
                     </div>
-                  ) : <p className="plan-summary-no-link">No evaluation strategies linked to this group for this outcome yet. <span className="plan-inline-review">Needs review</span></p>}
+                  ) : <div className="plan-empty-state plan-summary-no-link">No evaluation strategies linked to this group for this outcome yet. <span className="plan-inline-review">Needs review</span></div>}
                 </section>;
               })}
             </article>
@@ -15947,12 +15997,16 @@
         </section>
       );
       return (
-        <section className="plan-summary-panel" aria-label="Working plan by strategy">
+        <section className="plan-summary-panel plan-summary-grouped" aria-label="Working plan by strategy">
           <h3>By strategy</h3>
           <p>Review the intended interest holders and outcomes for each strategy. Similar strategy names are grouped for comparison; each outcome-specific touchpoint remains separate.</p>
+          {renderOutcomeGaps()}
           {strategyMap.size ? [...strategyMap.entries()].map(([name, points]) => (
-            <article key={name} className="plan-summary-card">
-              <h4>{name}</h4>
+            <article key={name} className="plan-workspace-card plan-summary-card">
+              <header className="plan-workspace-heading">
+                <div className="eyebrow">Evaluation strategy</div>
+                <h2>{name}</h2>
+              </header>
               {points.map((point) => renderTouchpoint(point))}
             </article>
           )) : <p className="plan-empty-state">No evaluation strategies selected for included outcomes yet.</p>}
@@ -16387,6 +16441,7 @@
                       <div className="plan-sidebar-outcome-group">{label} ({items.length})</div>
                       {items.map((outcome) => {
                       const isIncluded = selectedOutcomeSet.has(outcome.id);
+                      const hasReviewItems = reviewItems.some((item) => item.outcome.id === outcome.id);
                       return (
                         <div key={outcome.id} className={`plan-outcome-nav-item ${isIncluded ? "is-included" : "is-excluded"} ${OUTCOME_CATEGORY_CLASS[outcome.relevance?.tag] || ""}`}>
                           <button
@@ -16394,7 +16449,7 @@
                             type="button"
                             aria-current={activeOutcome?.id === outcome.id ? "true" : undefined}
                             onClick={() => setActiveOutcomeId(outcome.id)}
-                          >{outcome.name}</button>
+                          ><span className="plan-outcome-nav-copy">{outcome.name}{hasReviewItems && <small className="plan-outcome-nav-review">Needs review</small>}</span></button>
                           <button type="button"
                             className={`plan-outcome-check${isIncluded ? " is-selected" : ""}`}
                             aria-pressed={isIncluded}
@@ -16454,6 +16509,7 @@
                     });
                     const selectedStrategyCount = Object.values(outcomeStrategySelections).reduce((sum, ids) => sum + ids.length, 0);
                     const availableStrategyCount = 1 + EVALUATION_STRATEGY_GROUPS.reduce((sum, group) => sum + group.strategies.filter((strategy) => strategy.outcomeId === activeOutcome.id).length, 0);
+                    const outcomeGap = reviewItems.find((item) => item.type === "outcome" && item.outcome.id === activeOutcome.id);
 
                     return (
                       <article key={activeOutcome.id} id={`plan-workspace-${activeOutcome.id}`} tabIndex={-1} className={`plan-workspace-card ${OUTCOME_CATEGORY_CLASS[activeOutcome.relevance?.tag] || ""}`}>
@@ -16464,6 +16520,10 @@
                         </header>
 
                         <ExcludedOutcomeNotice included={selectedOutcomeSet.has(activeOutcome.id)} onInclude={() => onToggleImplementationOutcome(activeOutcome.id)} />
+                        {outcomeGap && <aside className="strategy-holder-review plan-outcome-gap-notice" role="status">
+                          <strong>Needs review.</strong> {outcomeGap.issues.join("; ")}.
+                          <button type="button" className="text-action-button" onClick={() => setPlanView("review")}>View review items →</button>
+                        </aside>}
                         <section className="plan-content-section" aria-labelledby={`plan-holders-${activeOutcome.id}`}>
                           <div className="plan-section-heading">
                             <h3 id={`plan-holders-${activeOutcome.id}`}>Interest holders</h3>
@@ -16474,7 +16534,7 @@
 
                           {selectedGroups.length > 0 ? <div className="plan-all-options-grid">
                             {selectedGroups.map((group) => renderHolder(group, true))}
-                          </div> : <p className="plan-empty-state">No interest holders selected for this outcome yet.</p>}
+                          </div> : <p className="plan-empty-state">No interest holders selected for this outcome yet. {selectedOutcomeSet.has(activeOutcome.id) && <span className="plan-inline-review">Needs review</span>}</p>}
                           <details className="plan-add-panel plan-add-more">
                             <summary>Add more interest holders ({unselectedGroups.length} scaffold groups)</summary>
                             <div className="plan-all-options-grid">
@@ -16496,7 +16556,7 @@
                             </p>
                           </div>
 
-                          {selectedStrategyCount ? renderStrategies(true) : <p className="plan-empty-state">No strategies selected for this outcome yet.</p>}
+                          {selectedStrategyCount ? renderStrategies(true) : <p className="plan-empty-state">No strategies selected for this outcome yet. {selectedOutcomeSet.has(activeOutcome.id) && <span className="plan-inline-review">Needs review</span>}</p>}
                           <details className="plan-add-panel plan-add-more">
                             <summary>Add more strategies ({Math.max(0, availableStrategyCount - selectedStrategyCount)} available)</summary>
                             {availableStrategyCount > selectedStrategyCount ? renderStrategies(false) : <p className="plan-empty-state">All listed strategies have been selected.</p>}
