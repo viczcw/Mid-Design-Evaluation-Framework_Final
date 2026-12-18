@@ -7712,21 +7712,35 @@
     }
     .guide-readiness-wrapper:empty { display: none; }
     .guide-readiness-notice {
-      margin: 16px 0 0;
-      padding: 15px 18px;
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) auto;
+      align-items: center;
+      gap: 6px 16px;
+      margin: 10px 0 0;
+      padding: 8px 12px;
       background: var(--notice);
       border: 1px solid var(--notice-line);
-      border-radius: var(--radius);
+      border-radius: 10px;
+      font-size: .85rem;
+      line-height: 1.4;
     }
+    .guide-readiness-copy { min-width: 0; }
+    .guide-readiness-copy strong { font-size: .9rem; }
     .guide-readiness-notice p,
-    .guide-readiness-notice ul { margin: 5px 0 10px; }
+    .guide-readiness-notice ul { margin: 2px 0 0; }
     .guide-readiness-actions {
       display: flex;
       flex-wrap: wrap;
       align-items: center;
-      gap: 8px 14px;
+      gap: 4px 10px;
+      max-width: 27rem;
     }
-    .guide-readiness-actions .button { min-height: 36px; padding: 7px 12px; }
+    .guide-readiness-actions .button { min-height: 34px; padding: 5px 9px; font-size: .82rem; }
+    .guide-readiness-actions .text-action-button { font-size: .8rem; }
+    @media (max-width: 850px) {
+      .guide-readiness-notice { grid-template-columns: minmax(0, 1fr); }
+      .guide-readiness-actions { max-width: none; }
+    }
     .guide-excluded-notice {
       margin: 12px 0;
       padding: 10px 14px;
@@ -12210,6 +12224,7 @@
       }[route];
       return (
         <aside className="guide-readiness-notice" aria-label="Project selection guidance">
+          <div className="guide-readiness-copy">
           <strong>{selected.length === 0 ? "No implementation outcomes selected yet" : "Your working plan has selections to review"}</strong>
           {selected.length === 0 ? (
             <p>Choose outcomes relevant to your project in Implementation Outcomes, or explore the options on this page and add an outcome directly.</p>
@@ -12219,6 +12234,7 @@
               {showStrategies && <li>No evaluation strategies selected for: {missingStrategies.map((outcome) => outcome.name).join(", ")}.</li>}
             </ul>
           )}
+          </div>
           <div className="guide-readiness-actions">
             {selected.length === 0 && <PageLink route="outcomes" secondary>Go to Implementation Outcomes</PageLink>}
             {showHolders && <PageLink route="interest-holders" secondary>Go to Interest Holders</PageLink>}
