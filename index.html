@@ -7548,12 +7548,26 @@
     .plan-summary-panel > h3, .plan-refinement-worksheet > h3 { margin:0 0 6px; }
     .plan-summary-panel > p, .plan-refinement-worksheet > p { color:var(--ink-soft); font-size:.87rem; margin:0 0 14px; }
     .plan-summary-card, .plan-refinement-entry { padding:14px 16px; border:1px solid var(--line); border-radius:10px; background:white; margin-top:12px; }
-    .plan-summary-card h4, .plan-refinement-entry h4 { font-size:1rem; margin:0 0 8px; }
+    .plan-summary-panel > h3 { font-size:1.25rem; font-weight:750; }
+    .plan-summary-card > h4, .plan-summary-card .plan-summary-group-title {
+      color:var(--accent-dark); font-size:1.12rem; font-weight:750; margin:0 0 8px; line-height:1.4;
+    }
+    .plan-refinement-entry h4 { font-size:1rem; margin:0 0 8px; }
     .plan-summary-card p, .plan-summary-card li { font-size:.84rem; line-height:1.45; }
-    .plan-summary-outcome { margin-top:10px; padding-top:10px; border-top:1px solid var(--line); }
-    .plan-summary-touchpoint { padding:10px 12px; border:1px solid var(--line); border-radius:8px; margin-top:8px; }
+    .plan-summary-card { border-left:3px solid var(--accent); padding:16px 18px; }
+    .plan-summary-outcome { margin-top:9px; padding:11px 0 0 14px; border-top:1px solid var(--line); }
+    .plan-summary-level-label { display:block; font-size:.7rem; font-weight:600; letter-spacing:.025em; color:var(--ink-soft); text-transform:uppercase; margin:0 0 3px; }
+    .plan-summary-outcome-name { color:var(--ink); font-size:.94rem; line-height:1.35; font-weight:650; margin:0; }
+    .plan-summary-linked-label { margin:10px 0 4px; }
+    .plan-summary-touchpoint { border:0; border-radius:6px; border-left:2px solid var(--line-strong); padding:9px 11px; margin:6px 0 0; background:var(--surface); }
+    .plan-summary-touchpoint.is-outcome-summary { padding:11px 14px; margin:9px 0 0 8px; border-left-color:var(--line-strong); }
+    .plan-summary-strategy-name { font-size:.85rem; font-weight:550; color:var(--ink); line-height:1.4; }
     .plan-summary-touchpoint p { margin:5px 0 0; }
     .plan-summary-touchpoint-heading, .plan-refinement-entry-heading { display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:6px 12px; }
+    .plan-summary-touchpoint-heading > div { min-width:0; }
+    .plan-summary-touchpoint-heading .text-action-button { font-size:.75rem; font-weight:600; }
+    .plan-summary-no-link { color:var(--ink-soft); font-style:italic; margin:8px 0 0; }
+    .plan-summary-review-context { color:var(--ink-soft); font-size:.85rem; font-weight:550; margin:3px 0 0; }
     .plan-summary-review-label { color:var(--ink); background:var(--notice); border-radius:5px; padding:6px 8px; }
     .plan-refinement-worksheet { margin-top:22px; }
     .plan-refinement-entry { margin-bottom:12px; }
@@ -15825,9 +15839,12 @@
       const reviewItems = touchpoints.filter((touchpoint) => touchpoint.issues.length);
       const edit = (point) => onEditStrategy(point.outcome.id, point.strategy.id);
       const renderTouchpoint = (point, showHolders = true) => (
-        <article className="plan-summary-touchpoint" key={point.key}>
+        <article className={`plan-summary-touchpoint${showHolders ? " is-outcome-summary" : ""}`} key={point.key}>
           <div className="plan-summary-touchpoint-heading">
-            <strong>{showHolders ? point.outcome.name : point.strategy.name}</strong>
+            {showHolders ? <div>
+              <span className="plan-summary-level-label">Implementation outcome</span>
+              <h5 className="plan-summary-outcome-name">{point.outcome.name}</h5>
+            </div> : <span className="plan-summary-strategy-name">{point.strategy.name}</span>}
             <button className="text-action-button" type="button" onClick={() => edit(point)}>Review strategy →</button>
           </div>
           {showHolders && <p><strong>Interest holders:</strong> {point.holders.map((holder) => holder.label).join("; ") || "Not assigned yet"}</p>}
@@ -15843,7 +15860,10 @@
           {reviewItems.length ? reviewItems.map((point) => (
             <article className="plan-summary-card" key={point.key}>
               <div className="plan-summary-touchpoint-heading">
-                <h4>{point.strategy.name} — {point.outcome.name}</h4>
+                <div>
+                  <h4 className="plan-summary-group-title">{point.strategy.name}</h4>
+                  <p className="plan-summary-review-context">Outcome: {point.outcome.name}</p>
+                </div>
                 <button className="button secondary" type="button" onClick={() => edit(point)}>Review strategy →</button>
               </div>
               <ul>{point.issues.map((issue) => <li key={issue}>{issue}</li>)}</ul>
@@ -15865,12 +15885,20 @@
                 const note = details.notes ?? customInterestHolderGroups.find((group) => group.id === holder.id)?.note ?? "";
                 return <section className="plan-summary-outcome" key={outcome.id}>
                   <div className="plan-summary-touchpoint-heading">
-                    <strong>{outcome.name}</strong>
+                    <div>
+                      <span className="plan-summary-level-label">Implementation outcome</span>
+                      <h5 className="plan-summary-outcome-name">{outcome.name}</h5>
+                    </div>
                     <button type="button" className="text-action-button" onClick={() => onEditOutcome(outcome.id)}>Edit outcome →</button>
                   </div>
                   {details.examples && <p className="plan-note-preview"><strong>Examples:</strong> {details.examples}</p>}
                   {note && <p className="plan-note-preview"><strong>Notes:</strong> {note}</p>}
-                  {points.length ? points.map((point) => renderTouchpoint(point, false)) : <p>No evaluation strategies linked to this group for this outcome yet.</p>}
+                  {points.length ? (
+                    <div>
+                      <span className="plan-summary-level-label plan-summary-linked-label">Linked evaluation strategies</span>
+                      {points.map((point) => renderTouchpoint(point, false))}
+                    </div>
+                  ) : <p className="plan-summary-no-link">No evaluation strategies linked to this group for this outcome yet.</p>}
                 </section>;
               })}
             </article>
