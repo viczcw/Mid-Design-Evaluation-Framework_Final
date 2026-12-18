@@ -3564,11 +3564,41 @@
 
     .workflow-arrow {
       height: clamp(22px, 3vh, 30px);
-      display: grid;
-      place-items: center;
+      display: flex;
+      align-items: center;
+      justify-content: center;
       color: var(--accent);
-      font-size: clamp(1.05rem, 1.3vw, 1.3rem);
-      font-weight: 800;
+    }
+
+    /* Draw a fixed-size arrow rather than centering a font-dependent glyph. */
+    .workflow-arrow-icon {
+      position: relative;
+      width: 12px;
+      height: 12px;
+      flex: 0 0 12px;
+    }
+
+    .workflow-arrow-icon::before {
+      content: "";
+      position: absolute;
+      width: 1.5px;
+      height: 11px;
+      top: 0;
+      left: 50%;
+      transform: translateX(-50%);
+      background: currentColor;
+    }
+
+    .workflow-arrow-icon::after {
+      content: "";
+      position: absolute;
+      width: 6px;
+      height: 6px;
+      left: 50%;
+      bottom: 1.5px;
+      border-right: 1.5px solid currentColor;
+      border-bottom: 1.5px solid currentColor;
+      transform: translateX(-50%) rotate(45deg);
     }
 
     .start-hero-layout {
@@ -11230,7 +11260,7 @@
                 </div>
 
                 <div className="workflow-arrow" aria-hidden="true">
-                  ↓
+                  <span className="workflow-arrow-icon" />
                 </div>
 
                 <div className="workflow-node guide-overview-node">
@@ -11242,7 +11272,7 @@
                 </div>
 
                 <div className="workflow-arrow" aria-hidden="true">
-                  ↓
+                  <span className="workflow-arrow-icon" />
                 </div>
 
                 <div className="workflow-node guide-overview-node">
@@ -11254,7 +11284,7 @@
                 </div>
 
                 <div className="workflow-arrow" aria-hidden="true">
-                  ↓
+                  <span className="workflow-arrow-icon" />
                 </div>
 
                 <div className="workflow-node guide-overview-node">
@@ -11278,10 +11308,10 @@
                 eyebrow="Recommended path"
                 title="How to use this guide"
               >
-                Explore four connected activities: select implementation outcomes, identify
+                Explore four connected sections: select implementation outcomes, identify
                 relevant interest holders, consider evaluation strategies, and
-                develop a working evaluation plan. You can revisit any activity as
-                your design evolves.
+                develop a working evaluation plan. You can return to any section
+                and revise your selections as your design evolves.
               </SectionHeading>
 
               <div className="step-flow">
@@ -17033,7 +17063,7 @@
 
           <main id="main-content" tabIndex="-1">
             <div className="guide-revisit-note">
-              <div className="container">You can revisit any activity as your design evolves. Your choices and notes carry across the guide.</div>
+              <div className="container">You can return to any section as your design evolves. Your selections and notes carry across the guide.</div>
             </div>
             <div className="container guide-readiness-wrapper">
               <ProjectReadinessNotice route={route} project={projectData} />
