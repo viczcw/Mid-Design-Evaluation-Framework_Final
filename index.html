@@ -8027,7 +8027,7 @@
             "url": "https://doi.org/10.1177/19322968251334396"
       },
       "proctor2011": {
-            "citation": "Proctor, E., Silmere, H., Raghavan, R., Hovmand, P., Aarons, G., Bunger, A., Griffey, R., & Hensley, M. (2011). Outcomes for implementation research: Conceptual distinctions, measurement challenges, and research agenda. Administration and Policy in Mental Health and Mental Health Services Research, 38(2), 66–86.",
+            "citation": "Proctor, E., Silmere, H., Raghavan, R., Hovmand, P., Aarons, G., Bunger, A., Griffey, R., & Hensley, M. (2011). Outcomes for implementation research: Conceptual distinctions, measurement challenges, and research agenda. Administration and Policy in Mental Health and Mental Health Services Research, 38(2), 65–76.",
             "url": "https://doi.org/10.1007/s10488-010-0319-7"
       },
       "lewis2015": {
@@ -10950,6 +10950,13 @@
     ];
 
     const GUIDING_FRAMEWORKS = [
+      {
+        id: "proctor-outcomes",
+        name: "Proctor’s Implementation Outcomes Taxonomy",
+        summary:
+          "A taxonomy of eight implementation outcomes that distinguishes implementation success from service and clinical outcomes.",
+        citationIds: ["proctor2011"],
+      },
       {
         id: "cfir",
         name: "Consolidated Framework for Implementation Research (CFIR)",
@@ -16692,6 +16699,23 @@
     // ============================================================
 
     function GuidingFrameworkBody({ frameworkId }) {
+      if (frameworkId === "proctor-outcomes") {
+        return (
+          <>
+            <p>
+              <strong>Proctor’s implementation outcomes taxonomy</strong> provides a shared vocabulary for examining implementation separately from service delivery and clinical effectiveness. It identifies eight conceptually distinct outcomes: acceptability, adoption, appropriateness, feasibility, fidelity, implementation cost, penetration, and sustainability.
+            </p>
+            <p>
+              In mid-design evaluation, these outcomes can help teams identify implementation-related uncertainties before an innovation is finalized, consider whose perspectives are relevant, and select ways to gather evidence that could inform design decisions. Some outcomes can be explored during design, while others may require later evidence from routine use.
+            </p>
+            <p>
+              The Mid-Design Evaluation Guide draws on this taxonomy and also treats <strong>Reach</strong> as a separate outcome. Reach is not one of the original eight outcomes in Proctor’s taxonomy. Teams should prioritize outcomes that are relevant to their specific innovation, setting, and stage of design.
+            </p>
+            <p><a href={REFERENCE_LIBRARY.proctor2011.url} target="_blank" rel="noreferrer">Read Proctor et al. (2011)</a>.</p>
+          </>
+        );
+      }
+
       if (frameworkId === "cfir") {
         return (
           <>
