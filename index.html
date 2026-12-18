@@ -2155,6 +2155,31 @@
     .interest-selected-holder-section .recommendation-custom-notes { margin-bottom: 12px; }
     .interest-selected-holder-section .recommendation-rationale { margin-top: 10px; }
 
+    .strategy-holder-assignment {
+      margin: 12px 0;
+      padding: 12px 14px;
+      border: 1px solid var(--line);
+      border-radius: 9px;
+      background: var(--surface);
+      font-size: .84rem;
+      line-height: 1.45;
+    }
+    .strategy-holder-assignment-heading { display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:6px 12px; margin-bottom:8px; }
+    .strategy-holder-assignment-heading h4 { margin:0; font-size:.9rem; }
+    .strategy-holder-status { color: var(--ink-soft); font-size:.78rem; font-weight:650; }
+    .strategy-holder-status.assigned { color:var(--accent-dark); }
+    .strategy-holder-assignment p { margin:6px 0; color:var(--ink-soft); }
+    .strategy-holder-options { display:grid; grid-template-columns:repeat(auto-fit, minmax(min(100%, 215px), 1fr)); gap:6px; }
+    .strategy-holder-options label { display:flex; align-items:flex-start; gap:8px; padding:7px 9px; border:1px solid var(--line); border-radius:6px; cursor:pointer; }
+    .strategy-holder-options label.is-selected { background:var(--accent-soft); border-color:var(--accent); }
+    .strategy-holder-options input { flex:0 0 auto; width:17px; height:17px; accent-color:var(--accent); margin-top:2px; }
+    .strategy-holder-review { padding:8px 10px; margin:0 0 8px; border:1px solid var(--notice-line); background:var(--notice); border-radius:6px; }
+    .strategy-holder-review .text-action-button { margin-left:6px; }
+    .strategy-holder-unavailable { margin-top:8px; }
+    .strategy-holder-unavailable > div { display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:5px; padding:5px 0; }
+    .strategy-holder-change-link, .strategy-refinement-link a { display:inline-block; margin-top:8px; font-size:.82rem; font-weight:650; color:var(--accent-dark); text-decoration:underline; }
+    .strategy-refinement-link { margin:10px 0; }
+
     .interest-outcome-navigation .outcome-button,
     .strategy-outcome-navigation .outcome-button {
       display: flex;
@@ -8652,6 +8677,14 @@
       },
       {
         question:
+          "What should each proposed evaluation touchpoint reveal, and how could the findings inform your next design decision?",
+        guidanceItems: [
+          { text: "For each touchpoint, identify the interest holders you intend to engage, the information you need, and which design uncertainty or decision that evidence could address." },
+          { text: "Consider what you might revise, retain, or test further depending on the findings, including how you will respond to conflicting evidence or perspectives." },
+        ],
+      },
+      {
+        question:
           "Looking across your priority implementation outcomes and selected evaluation strategies, is anything important missing or no longer necessary?",
         guidanceItems: [
           {
@@ -10893,8 +10926,17 @@
     // Hash navigation works with GitHub Pages without extra setup.
     // ============================================================
 
+    const GUIDE_SECTION_ROUTES = {
+      "outcome-recommendations-title": "interest-holders",
+      "evaluation-plan-builder-content": "final-plan",
+      "resource-case-hpv": "resources",
+      "resource-case-ecv": "resources",
+      "resource-case-contraception": "resources",
+    };
+
     function getRoute() {
       const hash = window.location.hash.replace("#", "");
+      if (Object.prototype.hasOwnProperty.call(GUIDE_SECTION_ROUTES, hash)) return GUIDE_SECTION_ROUTES[hash];
 
       return NAVIGATION.some((item) => item.id === hash)
         ? hash
@@ -11050,6 +11092,7 @@
       note,
       onChangeNote,
       selectionTargetId,
+      followUpLink,
     }) {
       const noteId = `${titleId}-notes`;
       const helperId = `${noteId}-helper`;
@@ -11098,6 +11141,7 @@
               </li>
             ))}
           </ol>
+          {followUpLink && <p className="strategy-refinement-link">{followUpLink}</p>}
           <div className="reflection-notes">
             <label className="custom-notes-field" htmlFor={noteId}>
               <span>Your reflection / key takeaways</span>
@@ -13187,7 +13231,16 @@
                   {CASES[caseId].name}
                   <CitationNumbers ids={CASE_REFERENCE_IDS[caseId]} />
                 </h4>
-                <CaseNarrative caseId={caseId} variant={variant} />
+                {isInterestHolderEvidence ? <CaseNarrative caseId={caseId} variant={variant} /> : (
+                    <>
+                      <p>{{
+                        hpv: "Validated questionnaires and Likert-scale measures assessed patient experience and clinician perceptions of acceptability, appropriateness, and feasibility; semi-structured clinician interviews helped explain the ratings.",
+                        ecv: "Pre/post questionnaires, scored procedural checklists, and simulation success assessed clinician learning and skills; satisfaction ratings, AIM/FIM, and open-ended feedback contextualized the findings.",
+                        contraception: "Formative human-centered design research and longitudinal qualitative interviews with mentees and comparison-group women helped examine how peer support influenced contraceptive knowledge, agency, and experiences of service use.",
+                      }[caseId]}</p>
+                    </>
+                  )}
+                <a className="strategy-holder-change-link" href={`#resource-case-${caseId}`}>Read the full case in Resources →</a>
               </article>
             ))}
           </div>
@@ -13212,7 +13265,7 @@
     }) {
       const includedOutcomeIds = new Set(implementationOutcomeSelections || []);
       const selectedOutcomeItems = OUTCOME_DISPLAY_ITEMS.filter((outcome) => includedOutcomeIds.has(outcome.id));
-      const [outcomeFilter, setOutcomeFilter] = useState("all");
+      const [outcomeFilter, setOutcomeFilter] = useState(() => selectedOutcomeItems.length ? "selected" : "all");
       const effectiveFilter = outcomeFilter === "selected" && selectedOutcomeItems.length ? "selected" : "all";
       const recommendationOutcomeItems = effectiveFilter === "selected" ? selectedOutcomeItems : OUTCOME_DISPLAY_ITEMS;
       const [selectedOutcomeId, setSelectedOutcomeId] = useState(() =>
@@ -13300,7 +13353,7 @@
             </button>
 
             {!isSelected && recommendation && <p className="recommendation-rationale">{recommendation.rationale}</p>}
-            <details className="custom-notes-editor recommendation-custom-notes" open={isSelected || undefined}>
+            <details className="custom-notes-editor recommendation-custom-notes">
               <summary>
                 Add project examples or notes
               </summary>
@@ -13568,14 +13621,14 @@
               </div>
 
               <div className="interest-outcome-filter" role="group" aria-label="Filter outcomes for interest-holder recommendations">
-                <button type="button" aria-pressed={effectiveFilter === "all"}
-                  onClick={() => setOutcomeFilter("all")}>All outcomes ({OUTCOME_DISPLAY_ITEMS.length})</button>
                 <button type="button" aria-pressed={effectiveFilter === "selected"} disabled={!selectedOutcomeItems.length}
                   onClick={() => setOutcomeFilter("selected")}>Selected outcomes ({selectedOutcomeItems.length})</button>
+                <button type="button" aria-pressed={effectiveFilter === "all"}
+                  onClick={() => setOutcomeFilter("all")}>All outcomes ({OUTCOME_DISPLAY_ITEMS.length})</button>
               </div>
               <p className="interest-filter-help">
                 {selectedOutcomeItems.length
-                  ? "Your selected outcomes carry over from Implementation Outcomes. All outcomes are available to explore; choose Selected outcomes to focus on your priorities."
+                  ? "Your selected outcomes carry over from Implementation Outcomes. Choose All outcomes to explore or mark additional outcomes as relevant."
                   : "No outcomes selected yet. All outcomes are shown so you can explore and mark relevant outcomes here or in Implementation Outcomes."}
               </p>
 
@@ -13825,6 +13878,55 @@
       );
     }
 
+    function StrategyHolderAssignment({ availableGroups, assignment, included, onToggle, onReview }) {
+      const links = assignment.links || [];
+      const linkedIds = new Set(links.map((link) => link.id));
+      const availableIds = new Set(availableGroups.map((group) => group.id));
+      const activeCount = links.filter((link) => availableIds.has(link.id)).length;
+      const unavailable = links.filter((link) => !availableIds.has(link.id));
+      const needsReview = assignment.needsReview || unavailable.length > 0 || !included;
+      return (
+        <section className="strategy-holder-assignment" aria-label="Interest holders for this strategy">
+          <div className="strategy-holder-assignment-heading">
+            <h4>Interest holders for this strategy</h4>
+            <span className={activeCount ? "strategy-holder-status assigned" : "strategy-holder-status"}>
+              {activeCount ? `${activeCount} assigned${!included ? " (draft)" : ""}` : "Not assigned yet"}
+            </span>
+          </div>
+          {needsReview && (
+            <div className="strategy-holder-review" role="status">
+              <strong>Needs review.</strong>{" "}
+              {!included ? "This outcome is not included in the working plan. Your links are saved as a draft." :
+                unavailable.length ? "Some previously linked groups are no longer selected for this outcome. Restore them in Interest Holders or remove their links below." :
+                "An earlier outcome or linked group selection changed. Review your assignments before continuing."}
+              {included && !unavailable.length && <button type="button" className="text-action-button" onClick={onReview}>Mark reviewed</button>}
+            </div>
+          )}
+          {availableGroups.length ? (
+            <div className="strategy-holder-options" role="group" aria-label="Select interest holders for this strategy">
+              {availableGroups.map((group) => (
+                <label key={group.id} className={linkedIds.has(group.id) ? "is-selected" : ""}>
+                  <input type="checkbox" checked={linkedIds.has(group.id)} onChange={() => onToggle(group)} />
+                  <span>{group.label}</span>
+                </label>
+              ))}
+            </div>
+          ) : <p>No interest holders selected for this outcome yet. Add groups in Interest Holders before assigning them here.</p>}
+          {unavailable.length > 0 && (
+            <div className="strategy-holder-unavailable">
+              {unavailable.map((link) => (
+                <div key={link.id}>
+                  <span>{link.label} — no longer selected</span>
+                  <button type="button" className="text-action-button quiet" onClick={() => onToggle(link)}>Remove link</button>
+                </div>
+              ))}
+            </div>
+          )}
+          <a className="strategy-holder-change-link" href="#outcome-recommendations-title">Review or select interest holders →</a>
+        </section>
+      );
+    }
+
     function EvaluationStrategyRow({
       strategy,
       outcomeId,
@@ -13834,6 +13936,7 @@
       onToggle,
       onUpdateNote,
       compactWhenUnselected = false,
+      holderAssignment,
     }) {
       const metadata =
         EVALUATION_STRATEGY_METADATA[strategy.id] || {};
@@ -13872,6 +13975,7 @@
           </p>
 
           <StrategyReferenceLinks metadata={metadata} />
+          {isSelected && holderAssignment && <StrategyHolderAssignment {...holderAssignment} />}
 
           {metadata.visual && (
             <div className="strategy-visual">
@@ -13912,6 +14016,7 @@
 
     function InterviewStrategyRow({
       outcomeId,
+      holderAssignment,
       isSelected,
       selectedPromptIds,
       customPrompts = [],
@@ -13957,6 +14062,7 @@
             {getInterviewStrategyDescription(outcomeId)}
           </p>
 
+          {isSelected && holderAssignment && <StrategyHolderAssignment {...holderAssignment} />}
           {!isSelected ? (
             <div className="interview-prompts interview-prompts-preview">
               <h4>Interview Prompts — Preview</h4>
@@ -14061,6 +14167,7 @@
     function ExploreEvaluationStrategiesPage({
       implementationOutcomeSelections,
       onToggleImplementationOutcome,
+      strategyHolderAssignmentProps,
       evaluationStrategySelections,
       onToggleEvaluationStrategy,
       evaluationStrategyNotes,
@@ -14071,26 +14178,28 @@
       reflectionNote,
       onChangeReflectionNote,
     }) {
+      const includedOutcomeIds = new Set(implementationOutcomeSelections || []);
+      const selectedOutcomeItems = OUTCOME_DISPLAY_ITEMS.filter((outcome) => includedOutcomeIds.has(outcome.id));
+      const [outcomeFilter, setOutcomeFilter] = useState(() => selectedOutcomeItems.length ? "selected" : "all");
+      const effectiveFilter = outcomeFilter === "selected" && selectedOutcomeItems.length ? "selected" : "all";
+      const strategyOutcomeItems = effectiveFilter === "selected" ? selectedOutcomeItems : OUTCOME_DISPLAY_ITEMS;
       const [selectedOutcomeId, setSelectedOutcomeId] = useState(() =>
-        OUTCOME_DISPLAY_ITEMS.find((outcome) =>
-          (implementationOutcomeSelections || []).includes(outcome.id)
-        )?.id || OUTCOME_DISPLAY_ITEMS[0].id
+        selectedOutcomeItems[0]?.id || OUTCOME_DISPLAY_ITEMS[0].id
       );
       const [showInterviewPromptWarning, setShowInterviewPromptWarning] =
         useState(false);
       const [missingInterviewPromptOutcomeIds, setMissingInterviewPromptOutcomeIds] =
         useState([]);
-      const selectedOutcome =
-        OUTCOMES.find(
-          (outcome) => outcome.id === selectedOutcomeId
-        ) || OUTCOMES[0];
+      const selectedOutcome = strategyOutcomeItems.find((outcome) => outcome.id === selectedOutcomeId) || strategyOutcomeItems[0];
+      useEffect(() => {
+        if (selectedOutcomeId !== selectedOutcome.id) setSelectedOutcomeId(selectedOutcome.id);
+      }, [selectedOutcomeId, selectedOutcome.id]);
       const selectedForOutcome =
         evaluationStrategySelections[selectedOutcome.id] || {};
       const notesForOutcome =
         evaluationStrategyNotes[selectedOutcome.id] || {};
       const promptsForOutcome =
         interviewPromptSelections[selectedOutcome.id] || [];
-      const includedOutcomeIds = new Set(implementationOutcomeSelections || []);
       const totalSelections = OUTCOMES.reduce((total, outcome) =>
         total + (includedOutcomeIds.has(outcome.id)
           ? Object.values(evaluationStrategySelections[outcome.id] || {}).reduce((sum, group) => sum + group.length, 0)
@@ -14100,9 +14209,7 @@
           (evaluationStrategySelections[outcome.id]?.qualitative || []).includes(INTERVIEW_STRATEGY.id)
           ? (interviewPromptSelections[outcome.id] || []).length + (customInterviewPrompts[outcome.id] || []).length
           : 0), 0);
-      const selectedOutcomeIds = new Set(
-        implementationOutcomeSelections || []
-      );
+      const selectedOutcomeIds = includedOutcomeIds;
       const isSelectedForPlan = selectedOutcomeIds.has(
         selectedOutcome.id
       );
@@ -14125,27 +14232,27 @@
         let nextIndex = currentIndex;
 
         if (event.key === "ArrowDown" || event.key === "ArrowRight") {
-          nextIndex = (currentIndex + 1) % OUTCOME_DISPLAY_ITEMS.length;
+          nextIndex = (currentIndex + 1) % strategyOutcomeItems.length;
         } else if (
           event.key === "ArrowUp" ||
           event.key === "ArrowLeft"
         ) {
           nextIndex =
-            (currentIndex - 1 + OUTCOME_DISPLAY_ITEMS.length) %
-            OUTCOME_DISPLAY_ITEMS.length;
+            (currentIndex - 1 + strategyOutcomeItems.length) %
+            strategyOutcomeItems.length;
         } else if (event.key === "Home") {
           nextIndex = 0;
         } else if (event.key === "End") {
-          nextIndex = OUTCOME_DISPLAY_ITEMS.length - 1;
+          nextIndex = strategyOutcomeItems.length - 1;
         } else {
           return;
         }
 
         event.preventDefault();
-        selectOutcome(OUTCOME_DISPLAY_ITEMS[nextIndex].id);
+        selectOutcome(strategyOutcomeItems[nextIndex].id);
         document
           .getElementById(
-            `strategy-outcome-tab-${OUTCOME_DISPLAY_ITEMS[nextIndex].id}`
+            `strategy-outcome-tab-${strategyOutcomeItems[nextIndex].id}`
           )
           ?.focus();
       }
@@ -14312,6 +14419,15 @@
                   : "interview prompts selected"}
               </div>
 
+              <div className="interest-outcome-filter" role="group" aria-label="Filter outcomes for evaluation strategies">
+                <button type="button" aria-pressed={effectiveFilter === "selected"} disabled={!selectedOutcomeItems.length}
+                  onClick={() => setOutcomeFilter("selected")}>Selected outcomes ({selectedOutcomeItems.length})</button>
+                <button type="button" aria-pressed={effectiveFilter === "all"}
+                  onClick={() => setOutcomeFilter("all")}>All outcomes ({OUTCOME_DISPLAY_ITEMS.length})</button>
+              </div>
+              <p className="interest-filter-help">{selectedOutcomeItems.length
+                ? "Your selections carry over from Implementation Outcomes. Choose All outcomes to explore or mark additional outcomes as relevant."
+                : "No outcomes selected yet. All outcomes are available to explore and mark as relevant."}</p>
               <div id="evaluation-strategies-selections" className="outcome-layout">
                 <aside className="outcome-sidebar" aria-label="Evaluation strategy outcome navigation">
                   <div className="outcome-sidebar-guide">
@@ -14320,8 +14436,8 @@
                       Evaluation strategies for each implementation outcome are displayed individually.
                       Select an outcome below to review the recommended quantitative and qualitative
                       strategies. Use the checkmark to mark outcomes relevant to your project, and
-                      select the evaluation strategies that you want to include in your plan.
-                      Your selections will carry over to your final evaluation plan.
+                      select evaluation strategies, then link the interest holders you plan to engage.
+                      Your selections will carry over to your Working Evaluation Plan.
                     </p>
                   </div>
                 <div
@@ -14329,7 +14445,7 @@
                   role="tablist"
                   aria-label="Outcomes for evaluation strategies"
                 >
-                  {OUTCOME_DISPLAY_ITEMS.map((outcome, index) => {
+                  {strategyOutcomeItems.map((outcome, index) => {
                     const selectionCount =
                       getOutcomeSelectionCount(outcome.id);
 
@@ -14486,6 +14602,7 @@
                             {includesInterview && (
                               <InterviewStrategyRow
                                 outcomeId={selectedOutcome.id}
+                                holderAssignment={strategyHolderAssignmentProps(selectedOutcome.id, INTERVIEW_STRATEGY.id)}
                                 isSelected={selectedInGroup.has(
                                   INTERVIEW_STRATEGY.id
                                 )}
@@ -14513,6 +14630,7 @@
                                 key={strategy.id}
                                 strategy={strategy}
                                 outcomeId={selectedOutcome.id}
+                                holderAssignment={strategyHolderAssignmentProps(selectedOutcome.id, strategy.id)}
                                 groupId={group.id}
                                 isSelected={selectedInGroup.has(
                                   strategy.id
@@ -14550,6 +14668,7 @@
                 prompts={EVALUATION_STRATEGY_REFLECTION}
                 note={reflectionNote}
                 onChangeNote={onChangeReflectionNote}
+                followUpLink={<a href="#evaluation-plan-builder-content">Review and refine your touchpoints in Working Evaluation Plan →</a>}
               />
 
               <div className="next-step interest-next-step has-step-navigation">
@@ -14773,6 +14892,7 @@
 
     function PlanInterviewStrategyCard({
       outcomeId,
+      holderAssignment,
       isSelected,
       selectedPromptIds,
       customPrompts,
@@ -14821,6 +14941,7 @@
 
           {isSelected && <>
           <p className="strategy-row-description">{getInterviewStrategyDescription(outcomeId)}</p>
+          {holderAssignment && <StrategyHolderAssignment {...holderAssignment} />}
           <div className="plan-interview-prompts">
             <div className="interview-prompts-header">
               <h4>
@@ -15069,6 +15190,7 @@
     }
 
     function PlanPrintStrategyItem({
+      holderAssignment,
       strategy,
       outcomeId,
       note,
@@ -15136,6 +15258,19 @@
               </>
             )}
 
+          {holderAssignment && (() => {
+            const available = new Set(holderAssignment.availableGroups.map((group) => group.id));
+            const links = holderAssignment.assignment.links;
+            const valid = links.filter((link) => available.has(link.id));
+            const unavailable = links.filter((link) => !available.has(link.id));
+            return <>
+              <PlanPrintField label="Interest holders for this strategy" value={valid.map((link) => link.label).join("; ") || "Not assigned yet"} />
+              {(holderAssignment.assignment.needsReview || unavailable.length > 0) &&
+                <PlanPrintField label="Assignment review" value={unavailable.length
+                  ? `Needs review — previous links no longer selected: ${unavailable.map((link) => link.label).join("; ")}`
+                  : "Needs review — earlier selections changed."} />}
+            </>;
+          })()}
           <PlanPrintField label="Project notes" value={note} />
         </article>
       );
@@ -15213,6 +15348,7 @@
     }
 
     function PlanPrintSummary({
+      strategyHolderAssignmentProps,
       projectName,
       selectedOutcomes,
       interestHolderSelections,
@@ -15388,6 +15524,7 @@
                           key={strategy.id}
                           strategy={strategy}
                           outcomeId={outcome.id}
+                          holderAssignment={strategyHolderAssignmentProps(outcome.id, strategy.id)}
                           note={
                             evaluationStrategyNotes[outcome.id]?.[
                               strategy.id
@@ -15414,6 +15551,7 @@
                           <PlanPrintStrategyItem
                             strategy={INTERVIEW_STRATEGY}
                             outcomeId={outcome.id}
+                            holderAssignment={strategyHolderAssignmentProps(outcome.id, INTERVIEW_STRATEGY.id)}
                             note={
                               evaluationStrategyNotes[outcome.id]?.[
                                 INTERVIEW_STRATEGY.id
@@ -15432,6 +15570,7 @@
                             key={strategy.id}
                             strategy={strategy}
                             outcomeId={outcome.id}
+                          holderAssignment={strategyHolderAssignmentProps(outcome.id, strategy.id)}
                             note={
                               evaluationStrategyNotes[outcome.id]?.[
                                 strategy.id
@@ -15526,6 +15665,7 @@
     }
 
     function DevelopEvaluationPlanPage({
+      strategyHolderAssignmentProps,
       projectName,
       onProjectNameChange,
       saveStatus,
@@ -16018,6 +16158,7 @@
                                   {strategyGroup.id === "qualitative" && (
                                     <PlanInterviewStrategyCard
                                       outcomeId={activeOutcome.id}
+                                      holderAssignment={strategyHolderAssignmentProps(activeOutcome.id, INTERVIEW_STRATEGY.id)}
                                       isSelected={interviewSelected}
                                       selectedPromptIds={interviewPromptSelections[activeOutcome.id] || []}
                                       customPrompts={customInterviewPrompts[activeOutcome.id] || []}
@@ -16036,6 +16177,7 @@
                                       strategy={strategy}
                                       outcomeId={activeOutcome.id}
                                       groupId={strategyGroup.id}
+                                      holderAssignment={strategyHolderAssignmentProps(activeOutcome.id, strategy.id)}
                                       isSelected={selectedIds.has(strategy.id)}
                                       note={evaluationStrategyNotes[activeOutcome.id]?.[strategy.id] || ""}
                                       onToggle={handleBuilderToggleEvaluationStrategy}
@@ -16152,6 +16294,7 @@
               </div>
 
               <PlanPrintSummary
+                strategyHolderAssignmentProps={strategyHolderAssignmentProps}
                 projectName={projectName}
                 selectedOutcomes={selectedOutcomes}
                 interestHolderSelections={interestHolderSelections}
@@ -16372,7 +16515,7 @@
       const caseData = CASES[caseId];
 
       return (
-        <details className="resource-case-item">
+        <details className="resource-case-item" id={`resource-case-${caseId}`}>
           <summary>
             <span className="resource-summary-copy">
               <span className="resource-case-name">
@@ -16640,6 +16783,7 @@
       customInterestHolderGroups: [],
       customInterestHolderSelections: {},
       evaluationStrategySelections: {},
+      evaluationStrategyHolderLinks: {},
       evaluationStrategyNotes: {},
       interviewPromptSelections: {},
       customInterviewPrompts: {},
@@ -16670,6 +16814,11 @@
             isRecord(item) && typeof item.id === "string" &&
             typeof item.name === "string" && typeof item.note === "string")) return false;
       if (!recordOf(project.evaluationStrategySelections, (groups) => recordOf(groups, stringList))) return false;
+      // Older v1 files have no holder assignments; retain all previous selections.
+      if (project.evaluationStrategyHolderLinks !== undefined &&
+          !recordOf(project.evaluationStrategyHolderLinks, (strategies) => recordOf(strategies, (entry) =>
+            isRecord(entry) && typeof entry.needsReview === "boolean" && Array.isArray(entry.links) &&
+            entry.links.every((link) => isRecord(link) && typeof link.id === "string" && typeof link.label === "string")))) return false;
       if (!recordOf(project.evaluationStrategyNotes, (notes) =>
             recordOf(notes, (value) => typeof value === "string"))) return false;
       if (!recordOf(project.customInterviewPrompts, (items) => Array.isArray(items) &&
@@ -16685,7 +16834,7 @@
           file.version !== MID_DESIGN_PROJECT_VERSION || !isValidProject(file.project)) {
         throw new Error("This is not a compatible Mid-Design Evaluation Guide project (.json) file.");
       }
-      return file.project;
+      return { ...file.project, evaluationStrategyHolderLinks: file.project.evaluationStrategyHolderLinks || {} };
     }
     function getLocalProject() {
       try {
@@ -16729,6 +16878,8 @@
         evaluationStrategySelections,
         setEvaluationStrategySelections,
       ] = useState(initialProject.evaluationStrategySelections);
+      const [evaluationStrategyHolderLinks, setEvaluationStrategyHolderLinks] =
+        useState(initialProject.evaluationStrategyHolderLinks || {});
       const [evaluationStrategyNotes, setEvaluationStrategyNotes] =
         useState(initialProject.evaluationStrategyNotes);
       const [interviewPromptSelections, setInterviewPromptSelections] =
@@ -16746,7 +16897,7 @@
       const projectData = {
         projectName, implementationOutcomeSelections, interestHolderSelections,
         interestHolderDetails, customInterestHolderGroups, customInterestHolderSelections,
-        evaluationStrategySelections, evaluationStrategyNotes, interviewPromptSelections,
+        evaluationStrategySelections, evaluationStrategyHolderLinks, evaluationStrategyNotes, interviewPromptSelections,
         customInterviewPrompts, implementationOutcomesReflection,
         interestHoldersReflection, evaluationStrategiesReflection,
       };
@@ -16762,7 +16913,7 @@
         }
       }, [projectName, implementationOutcomeSelections, interestHolderSelections,
           interestHolderDetails, customInterestHolderGroups, customInterestHolderSelections,
-          evaluationStrategySelections, evaluationStrategyNotes, interviewPromptSelections,
+          evaluationStrategySelections, evaluationStrategyHolderLinks, evaluationStrategyNotes, interviewPromptSelections,
           customInterviewPrompts, implementationOutcomesReflection,
           interestHoldersReflection, evaluationStrategiesReflection]);
 
@@ -16808,6 +16959,7 @@
           setCustomInterestHolderGroups(imported.customInterestHolderGroups);
           setCustomInterestHolderSelections(imported.customInterestHolderSelections);
           setEvaluationStrategySelections(imported.evaluationStrategySelections);
+          setEvaluationStrategyHolderLinks(imported.evaluationStrategyHolderLinks);
           setEvaluationStrategyNotes(imported.evaluationStrategyNotes);
           setInterviewPromptSelections(imported.interviewPromptSelections);
           setCustomInterviewPrompts(imported.customInterviewPrompts);
@@ -16825,6 +16977,7 @@
       }
 
       function toggleImplementationOutcome(outcomeId) {
+        if (implementationOutcomeSelections.includes(outcomeId)) flagStrategyHolderLinksForReview(outcomeId);
         setImplementationOutcomeSelections((currentSelections) => {
           const nextSelections = new Set(currentSelections);
 
@@ -16850,6 +17003,7 @@
         const isCurrentlySelected = (
           interestHolderSelections[outcomeId] || []
         ).includes(roleId);
+        if (isCurrentlySelected) flagStrategyHolderLinksForReview(outcomeId, roleId);
 
         if (!isCurrentlySelected) {
           ensureImplementationOutcomeSelected(outcomeId);
@@ -16909,6 +17063,7 @@
         const isCurrentlySelected = (
           customInterestHolderSelections[outcomeId] || []
         ).includes(customId);
+        if (isCurrentlySelected) flagStrategyHolderLinksForReview(outcomeId, customId);
 
         if (!isCurrentlySelected) {
           ensureImplementationOutcomeSelected(outcomeId);
@@ -16935,6 +17090,8 @@
       function removeCustomInterestHolder(customId) {
         const group = customInterestHolderGroups.find((item) => item.id === customId);
         if (!group || !window.confirm(`Delete "${group.name}" from every outcome and remove its associated notes? To keep the group for later, use Remove from the current outcome instead.`)) return;
+        // Keep saved strategy links as named drafts, even if the custom group is deleted.
+        Object.keys(evaluationStrategyHolderLinks).forEach((outcomeId) => flagStrategyHolderLinksForReview(outcomeId, customId));
         setInterestHolderDetails((currentDetails) => Object.fromEntries(
           Object.entries(currentDetails).map(([outcomeId, details]) => {
             const next = { ...details };
@@ -16977,6 +17134,61 @@
             },
           },
         }));
+      }
+
+      function getAvailableStrategyHolders(outcomeId) {
+        const builtIn = (interestHolderSelections[outcomeId] || []).map((id) => INTEREST_HOLDER_GROUPS_BY_ID[id])
+          .filter(Boolean).map((group) => ({ id: group.id, label: group.label }));
+        const selectedCustom = new Set(customInterestHolderSelections[outcomeId] || []);
+        return [...builtIn, ...customInterestHolderGroups.filter((group) => selectedCustom.has(group.id))
+          .map((group) => ({ id: group.id, label: group.name }))];
+      }
+
+      function flagStrategyHolderLinksForReview(outcomeId, holderId = null) {
+        setEvaluationStrategyHolderLinks((current) => {
+          const existing = current[outcomeId] || {};
+          const ids = holderId ? Object.keys(existing) : [...new Set([
+            ...Object.keys(existing),
+            ...Object.values(evaluationStrategySelections[outcomeId] || {}).flat(),
+          ])];
+          const next = { ...existing };
+          let changed = false;
+          ids.forEach((id) => {
+            const entry = existing[id] || { links: [], needsReview: false };
+            if ((!holderId || entry.links.some((link) => link.id === holderId)) && !entry.needsReview) {
+              next[id] = { ...entry, needsReview: true };
+              changed = true;
+            }
+          });
+          return changed ? { ...current, [outcomeId]: next } : current;
+        });
+      }
+
+      function toggleStrategyHolderAssignment(outcomeId, strategyId, group) {
+        setEvaluationStrategyHolderLinks((current) => {
+          const entry = current[outcomeId]?.[strategyId] || { links: [], needsReview: false };
+          const exists = entry.links.some((link) => link.id === group.id);
+          return { ...current, [outcomeId]: { ...(current[outcomeId] || {}), [strategyId]: {
+            ...entry, links: exists ? entry.links.filter((link) => link.id !== group.id) : [...entry.links, group],
+          } } };
+        });
+      }
+
+      function reviewStrategyHolderAssignment(outcomeId, strategyId) {
+        setEvaluationStrategyHolderLinks((current) => {
+          const entry = current[outcomeId]?.[strategyId] || { links: [], needsReview: false };
+          return { ...current, [outcomeId]: { ...(current[outcomeId] || {}), [strategyId]: { ...entry, needsReview: false } } };
+        });
+      }
+
+      function strategyHolderAssignmentProps(outcomeId, strategyId) {
+        return {
+          availableGroups: getAvailableStrategyHolders(outcomeId),
+          assignment: evaluationStrategyHolderLinks[outcomeId]?.[strategyId] || { links: [], needsReview: false },
+          included: implementationOutcomeSelections.includes(outcomeId),
+          onToggle: (group) => toggleStrategyHolderAssignment(outcomeId, strategyId, group),
+          onReview: () => reviewStrategyHolderAssignment(outcomeId, strategyId),
+        };
       }
 
       function toggleEvaluationStrategy(
@@ -17099,6 +17311,21 @@
             return;
           }
 
+          if (Object.prototype.hasOwnProperty.call(GUIDE_SECTION_ROUTES, hash)) {
+            setRoute(nextRoute);
+            window.requestAnimationFrame(() => window.requestAnimationFrame(() => {
+              const target = document.getElementById(hash);
+              if (!target) return;
+              for (let item = target; item; item = item.parentElement) {
+                if (item.tagName === "DETAILS") item.open = true;
+              }
+              target.scrollIntoView({ behavior: "smooth", block: "start" });
+              target.setAttribute("tabindex", "-1");
+              target.focus({ preventScroll: true });
+            }));
+            return;
+          }
+
           setRoute(nextRoute);
           window.scrollTo({
             top: 0,
@@ -17118,9 +17345,8 @@
             "#start"
           );
         } else if (
-          START_SECTION_HASHES.includes(
-            window.location.hash.replace("#", "")
-          )
+          START_SECTION_HASHES.includes(window.location.hash.replace("#", "")) ||
+          Object.prototype.hasOwnProperty.call(GUIDE_SECTION_ROUTES, window.location.hash.replace("#", ""))
         ) {
           handleHashChange();
         }
@@ -17172,6 +17398,7 @@
       } else if (route === "evaluation-strategies") {
         currentPage = (
           <ExploreEvaluationStrategiesPage
+            strategyHolderAssignmentProps={strategyHolderAssignmentProps}
             implementationOutcomeSelections={
               implementationOutcomeSelections
             }
@@ -17200,6 +17427,7 @@
       } else if (route === "final-plan") {
         currentPage = (
           <DevelopEvaluationPlanPage
+            strategyHolderAssignmentProps={strategyHolderAssignmentProps}
             projectName={projectName}
             onProjectNameChange={setProjectName}
             saveStatus={saveStatus}
