@@ -13196,7 +13196,7 @@
     }) {
       const includedOutcomeIds = new Set(implementationOutcomeSelections || []);
       const selectedOutcomeItems = OUTCOME_DISPLAY_ITEMS.filter((outcome) => includedOutcomeIds.has(outcome.id));
-      const [outcomeFilter, setOutcomeFilter] = useState(() => selectedOutcomeItems.length ? "selected" : "all");
+      const [outcomeFilter, setOutcomeFilter] = useState("all");
       const effectiveFilter = outcomeFilter === "selected" && selectedOutcomeItems.length ? "selected" : "all";
       const recommendationOutcomeItems = effectiveFilter === "selected" ? selectedOutcomeItems : OUTCOME_DISPLAY_ITEMS;
       const [selectedOutcomeId, setSelectedOutcomeId] = useState(() =>
@@ -13552,14 +13552,14 @@
               </div>
 
               <div className="interest-outcome-filter" role="group" aria-label="Filter outcomes for interest-holder recommendations">
-                <button type="button" aria-pressed={effectiveFilter === "selected"} disabled={!selectedOutcomeItems.length}
-                  onClick={() => setOutcomeFilter("selected")}>Selected outcomes ({selectedOutcomeItems.length})</button>
                 <button type="button" aria-pressed={effectiveFilter === "all"}
                   onClick={() => setOutcomeFilter("all")}>All outcomes ({OUTCOME_DISPLAY_ITEMS.length})</button>
+                <button type="button" aria-pressed={effectiveFilter === "selected"} disabled={!selectedOutcomeItems.length}
+                  onClick={() => setOutcomeFilter("selected")}>Selected outcomes ({selectedOutcomeItems.length})</button>
               </div>
               <p className="interest-filter-help">
                 {selectedOutcomeItems.length
-                  ? "Your selected outcomes carry over from Implementation Outcomes. Choose All outcomes to explore or mark additional outcomes as relevant."
+                  ? "Your selected outcomes carry over from Implementation Outcomes. All outcomes are available to explore; choose Selected outcomes to focus on your priorities."
                   : "No outcomes selected yet. All outcomes are shown so you can explore and mark relevant outcomes here or in Implementation Outcomes."}
               </p>
 
