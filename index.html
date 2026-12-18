@@ -2087,6 +2087,74 @@
       color: var(--accent-dark);
     }
 
+    .interest-outcome-filter {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin: 0 0 6px;
+    }
+    .interest-outcome-filter button {
+      padding: 9px 14px;
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      background: var(--surface);
+      color: var(--ink-soft);
+      font: inherit;
+      font-size: 0.83rem;
+      font-weight: 650;
+      cursor: pointer;
+    }
+    .interest-outcome-filter button[aria-pressed="true"] {
+      border-color: var(--accent);
+      background: var(--accent-soft);
+      color: var(--accent-dark);
+    }
+    .interest-outcome-filter button:disabled { opacity: .5; cursor: default; }
+    .interest-filter-help, .interest-no-holders, .interest-holder-matrix p {
+      color: var(--ink-soft);
+      font-size: .85rem;
+    }
+    .interest-filter-help { margin: 0 0 14px; }
+    .interest-holder-matrix {
+      padding: 14px 16px;
+      margin: 0 0 18px;
+      background: var(--surface);
+      border: 1px solid var(--line);
+      border-radius: 9px;
+    }
+    .interest-holder-matrix summary {
+      color: var(--accent-dark);
+      font-weight: 650;
+      cursor: pointer;
+    }
+    .interest-matrix-scroll { overflow-x: auto; max-width: 100%; }
+    .interest-holder-matrix table { border-collapse: separate; border-spacing: 0; width: 100%; font-size: .78rem; }
+    .interest-holder-matrix th, .interest-holder-matrix td {
+      border-bottom: 1px solid var(--line);
+      padding: 9px 8px;
+      vertical-align: middle;
+      text-align: center;
+      min-width: 100px;
+    }
+    .interest-holder-matrix th:first-child {
+      position: sticky;
+      left: 0;
+      background: var(--surface);
+      text-align: left;
+      min-width: 155px;
+      max-width: 220px;
+      z-index: 1;
+      box-shadow: 1px 0 0 var(--line);
+    }
+    .interest-holder-matrix .matrix-draft { background: #f3f4f4; }
+    .interest-holder-matrix small { display: block; font-size: .7rem; font-weight: 400; color: var(--ink-soft); }
+    .interest-holder-matrix input { accent-color: var(--accent); width: 19px; height: 19px; cursor: pointer; }
+    .interest-selected-holder-section, .interest-more-holder-section { margin: 20px 0; }
+    .interest-selected-holder-section h3, .interest-more-holder-section h3 { margin-bottom: 12px; }
+    .interest-no-holders { margin: 0; padding: 12px 14px; background: var(--surface); border: 1px solid var(--line); border-radius: 8px; }
+    .interest-selected-holder-section .recommendation-custom-notes { margin-bottom: 12px; }
+    .interest-selected-holder-section .recommendation-rationale { margin-top: 10px; }
+
     .interest-outcome-navigation .outcome-button,
     .strategy-outcome-navigation .outcome-button {
       display: flex;
@@ -8511,6 +8579,15 @@
           },
         ],
       },
+      {
+        question:
+          "Where do interest holders’ needs or priorities conflict? Whose perspectives could be overlooked, what tradeoffs might follow, and who should participate in deciding how to resolve them?",
+        guidanceItems: [
+          {
+            text: "Identify competing priorities and consider who may benefit or bear burdens under different design choices. Seek input from people affected by the tradeoffs, including groups with less decision-making power.",
+          },
+        ],
+      },
     ];
 
     const EVALUATION_STRATEGY_REFLECTION = [
@@ -8760,6 +8837,16 @@
           groupId: "organizational-decision-makers",
           rationale:
             "Their perspective may reveal whether the innovation fits organizational goals, requirements, and the problem selected for action.",
+        },
+        {
+          groupId: "implementation-leads-team-members",
+          rationale:
+            "When relevant to the project, they may help assess whether the developing innovation fits local workflows, service-delivery priorities, and organizational or implementation contexts.",
+        },
+        {
+          groupId: "opinion-leaders",
+          rationale:
+            "Where their perspectives are relevant, clinical, professional, or community opinion leaders may help assess perceived fit with professional norms, community priorities, and how the intended problem is understood in practice.",
         },
       ],
       reach: [
@@ -12781,6 +12868,7 @@
       builtInDetails = {},
       onToggleBuiltInGroup,
       onUpdateBuiltInDetail,
+      selectedGroupsShownAbove = false,
     }) {
       const isPlan = mode === "plan";
       const [groupChoice, setGroupChoice] = useState("");
@@ -12869,7 +12957,7 @@
             </button>
           </form>
 
-          {!isPlan && selectedAdditionalGroups.length > 0 && (
+          {!isPlan && !selectedGroupsShownAbove && selectedAdditionalGroups.length > 0 && (
             <div className="custom-interest-holder-list" aria-label="Added scaffold groups">
               {selectedAdditionalGroups.map((group) => (
                 <article key={group.id} className="custom-interest-holder-item is-selected">
@@ -12893,7 +12981,7 @@
 
           {customGroups.length > 0 && (
             <div className="custom-interest-holder-list">
-              {customGroups.filter((group) => !isPlan || selectedForOutcome.has(group.id)).map((group) => {
+              {customGroups.filter((group) => selectedGroupsShownAbove ? !selectedForOutcome.has(group.id) : !isPlan || selectedForOutcome.has(group.id)).map((group) => {
                 const isSelected = selectedForOutcome.has(group.id);
                 const selectedOutcomeNames = OUTCOMES.filter((outcome) =>
                   (customSelections[outcome.id] || []).includes(group.id)
@@ -13106,17 +13194,20 @@
       reflectionNote,
       onChangeReflectionNote,
     }) {
-      const recommendationOutcomeItems = OUTCOME_DISPLAY_ITEMS;
+      const includedOutcomeIds = new Set(implementationOutcomeSelections || []);
+      const selectedOutcomeItems = OUTCOME_DISPLAY_ITEMS.filter((outcome) => includedOutcomeIds.has(outcome.id));
+      const [outcomeFilter, setOutcomeFilter] = useState(() => selectedOutcomeItems.length ? "selected" : "all");
+      const effectiveFilter = outcomeFilter === "selected" && selectedOutcomeItems.length ? "selected" : "all";
+      const recommendationOutcomeItems = effectiveFilter === "selected" ? selectedOutcomeItems : OUTCOME_DISPLAY_ITEMS;
       const [selectedOutcomeId, setSelectedOutcomeId] = useState(() =>
-        recommendationOutcomeItems.find((outcome) =>
-          (implementationOutcomeSelections || []).includes(outcome.id)
-        )?.id || recommendationOutcomeItems[0].id
+        selectedOutcomeItems[0]?.id || OUTCOME_DISPLAY_ITEMS[0].id
       );
       const [openFamilyIds, setOpenFamilyIds] = useState(() => new Set());
       const selectedOutcome =
-        OUTCOMES.find(
-          (outcome) => outcome.id === selectedOutcomeId
-        ) || recommendationOutcomeItems[0];
+        recommendationOutcomeItems.find((outcome) => outcome.id === selectedOutcomeId) || recommendationOutcomeItems[0];
+      useEffect(() => {
+        if (selectedOutcomeId !== selectedOutcome.id) setSelectedOutcomeId(selectedOutcome.id);
+      }, [selectedOutcomeId, selectedOutcome.id]);
       const recommendations =
         OUTCOME_INTEREST_HOLDER_RECOMMENDATIONS[
           selectedOutcome.id
@@ -13127,7 +13218,6 @@
       const selectedCustomForOutcome = new Set(
         customInterestHolderSelections[selectedOutcome.id] || []
       );
-      const includedOutcomeIds = new Set(implementationOutcomeSelections || []);
       const builtInSelectionCount = OUTCOMES.reduce((total, outcome) =>
         total + (includedOutcomeIds.has(outcome.id) ? (interestHolderSelections[outcome.id] || []).length : 0), 0);
       const customSelectionCount = OUTCOMES.reduce((total, outcome) =>
@@ -13141,12 +13231,104 @@
       ).length;
       const activeOutcomeSelectionCount =
         selectedForOutcome.size + selectedCustomForOutcome.size;
-      const selectedOutcomeIds = new Set(
-        implementationOutcomeSelections || []
+      const selectedOutcomeIds = includedOutcomeIds;
+      const isSelectedForPlan = includedOutcomeIds.has(selectedOutcome.id);
+      const allHolderRows = [
+        ...Object.values(INTEREST_HOLDER_GROUPS_BY_ID).map((group) => ({ ...group, isCustom: false })),
+        ...customInterestHolderGroups.map((group) => ({ ...group, label: group.name, isCustom: true })),
+      ];
+      const recommendationByGroup = new Map(recommendations.map((item) => [item.groupId, item]));
+      const selectedHolderRows = allHolderRows.filter((group) =>
+        (group.isCustom ? selectedCustomForOutcome : selectedForOutcome).has(group.id)
       );
-      const isSelectedForPlan = selectedOutcomeIds.has(
-        selectedOutcome.id
-      );
+      const remainingRecommendations = recommendations.filter((item) => !selectedForOutcome.has(item.groupId))
+        .map((item) => INTEREST_HOLDER_GROUPS_BY_ID[item.groupId]).filter(Boolean);
+
+      function renderHolderCard(group) {
+        const recommendation = recommendationByGroup.get(group.id);
+        const isSelected = (group.isCustom ? selectedCustomForOutcome : selectedForOutcome).has(group.id);
+        const groupDetails = interestHolderDetails[selectedOutcome.id]?.[group.id] || {};
+        return (
+          <div
+            className={`interest-recommendation${
+              isSelected ? " is-selected" : ""
+            }`}
+            key={`${selectedOutcome.id}-${group.id}`}
+          >
+            <button
+              className="interest-select-button"
+              type="button"
+              aria-pressed={isSelected}
+              onClick={() =>
+                (group.isCustom ? onToggleCustomInterestHolder : onToggleInterestHolder)(selectedOutcome.id, group.id)
+              }
+            >
+              <span
+                className="selection-indicator"
+                aria-hidden="true"
+              >
+                ✓
+              </span>
+
+              <span>
+                <span className="recommendation-rank">
+                  {recommendation ? "Starting-point recommendation" : group.isCustom ? "Custom group" : "Additional scaffold group"}
+                </span>
+                <span className="recommendation-title">
+                  {group.label}
+                </span>
+                {!group.isCustom && <span className="recommendation-family-source">
+                  From Family {group.familyNumber}: {group.familyLabel}
+                </span>}
+              </span>
+            </button>
+
+            {!isSelected && recommendation && <p className="recommendation-rationale">{recommendation.rationale}</p>}
+            <details className="custom-notes-editor recommendation-custom-notes" open={isSelected || undefined}>
+              <summary>
+                Add project examples or notes
+              </summary>
+
+              <div className="custom-notes-fields">
+                <label className="custom-notes-field">
+                  <span>Project-specific examples</span>
+                  <textarea
+                    value={groupDetails.examples || ""}
+                    placeholder="Add people, teams, organizations, or other examples from your project."
+                    onChange={(event) =>
+                      onUpdateInterestHolderDetail(
+                        selectedOutcome.id,
+                        group.id,
+                        "examples",
+                        event.target.value
+                      )
+                    }
+                  />
+                </label>
+
+                <label className="custom-notes-field">
+                  <span>Notes</span>
+                  <textarea
+                    value={groupDetails.notes ?? (group.isCustom ? group.note : "") ?? ""}
+                    placeholder="Add context, questions, or considerations for your evaluation plan."
+                    onChange={(event) =>
+                      onUpdateInterestHolderDetail(
+                        selectedOutcome.id,
+                        group.id,
+                        "notes",
+                        event.target.value
+                      )
+                    }
+                  />
+                </label>
+              </div>
+            </details>
+            {isSelected && recommendation && <p className="recommendation-rationale">{recommendation.rationale}</p>}
+            {group.isCustom && <button className="text-action-button quiet" type="button"
+              onClick={() => onRemoveCustomInterestHolder(group.id)}>Delete custom group</button>}
+          </div>
+        );
+      }
 
       function toggleFamily(familyId) {
         setOpenFamilyIds((current) => {
@@ -13369,6 +13551,55 @@
                 {outcomesWithSelections === 1 ? "outcome" : "outcomes"}.
               </div>
 
+              <div className="interest-outcome-filter" role="group" aria-label="Filter outcomes for interest-holder recommendations">
+                <button type="button" aria-pressed={effectiveFilter === "selected"} disabled={!selectedOutcomeItems.length}
+                  onClick={() => setOutcomeFilter("selected")}>Selected outcomes ({selectedOutcomeItems.length})</button>
+                <button type="button" aria-pressed={effectiveFilter === "all"}
+                  onClick={() => setOutcomeFilter("all")}>All outcomes ({OUTCOME_DISPLAY_ITEMS.length})</button>
+              </div>
+              <p className="interest-filter-help">
+                {selectedOutcomeItems.length
+                  ? "Your selected outcomes carry over from Implementation Outcomes. Choose All outcomes to explore or mark additional outcomes as relevant."
+                  : "No outcomes selected yet. All outcomes are shown so you can explore and mark relevant outcomes here or in Implementation Outcomes."}
+              </p>
+
+              <details className="interest-holder-matrix">
+                <summary>View interest holders across outcomes (matrix)</summary>
+                <p>Compare and edit your selections across the outcomes shown above. Choose All outcomes to see the full matrix. Selecting a new group also marks its outcome as relevant; checks under outcomes not in the plan are saved drafts.</p>
+                <div className="interest-matrix-scroll" tabIndex={0} role="region" aria-label="Scrollable interest holder selection matrix">
+                  <table>
+                    <thead>
+                      <tr>
+                        <th scope="col">Interest holder group</th>
+                        {recommendationOutcomeItems.map((outcome) => (
+                          <th scope="col" key={outcome.id} className={includedOutcomeIds.has(outcome.id) ? "" : "matrix-draft"}>
+                            {outcome.name}
+                            {!includedOutcomeIds.has(outcome.id) && <small>Not in plan</small>}
+                          </th>
+                        ))}
+                      </tr>
+                    </thead>
+                    <tbody>
+                      {allHolderRows.map((group) => (
+                        <tr key={group.id}>
+                          <th scope="row">{group.label}{group.isCustom && <small>Custom group</small>}</th>
+                          {recommendationOutcomeItems.map((outcome) => {
+                            const checked = ((group.isCustom ? customInterestHolderSelections : interestHolderSelections)[outcome.id] || []).includes(group.id);
+                            return (
+                              <td key={outcome.id} className={includedOutcomeIds.has(outcome.id) ? "" : "matrix-draft"}>
+                                <input type="checkbox" checked={checked}
+                                  aria-label={`${group.label} for ${outcome.name}`}
+                                  onChange={() => (group.isCustom ? onToggleCustomInterestHolder : onToggleInterestHolder)(outcome.id, group.id)} />
+                              </td>
+                            );
+                          })}
+                        </tr>
+                      ))}
+                    </tbody>
+                  </table>
+                </div>
+              </details>
+
               <div className="interest-recommendations-layout">
                 <div
                   className="outcome-navigation interest-outcome-navigation"
@@ -13473,107 +13704,24 @@
                     Need help prioritizing? View reflection ↓
                   </button>
 
-                  <div className="recommendation-list">
-                    {recommendations.map((recommendation) => {
-                      const group =
-                        INTEREST_HOLDER_GROUPS_BY_ID[recommendation.groupId];
-
-                      if (!group) return null;
-
-                      const isSelected = selectedForOutcome.has(group.id);
-                      const groupDetails =
-                        interestHolderDetails[selectedOutcome.id]?.[
-                          group.id
-                        ] || {};
-
-                      return (
-                        <div
-                          className={`interest-recommendation${
-                            isSelected ? " is-selected" : ""
-                          }`}
-                          key={`${selectedOutcome.id}-${group.id}`}
-                        >
-                          <button
-                            className="interest-select-button"
-                            type="button"
-                            aria-pressed={isSelected}
-                            onClick={() =>
-                              onToggleInterestHolder(
-                                selectedOutcome.id,
-                                group.id
-                              )
-                            }
-                          >
-                            <span
-                              className="selection-indicator"
-                              aria-hidden="true"
-                            >
-                              ✓
-                            </span>
-
-                            <span>
-                              <span className="recommendation-rank">
-                                Starting-point recommendation
-                              </span>
-                              <span className="recommendation-title">
-                                {group.label}
-                              </span>
-                              <span className="recommendation-family-source">
-                                From Family {group.familyNumber}: {group.familyLabel}
-                              </span>
-                            </span>
-                          </button>
-
-                          <p className="recommendation-rationale">
-                            {recommendation.rationale}
-                          </p>
-
-                          <details className="custom-notes-editor recommendation-custom-notes">
-                            <summary>
-                              Add project examples or notes
-                            </summary>
-
-                            <div className="custom-notes-fields">
-                              <label className="custom-notes-field">
-                                <span>Project-specific examples</span>
-                                <textarea
-                                  value={groupDetails.examples || ""}
-                                  placeholder="Add people, teams, organizations, or other examples from your project."
-                                  onChange={(event) =>
-                                    onUpdateInterestHolderDetail(
-                                      selectedOutcome.id,
-                                      group.id,
-                                      "examples",
-                                      event.target.value
-                                    )
-                                  }
-                                />
-                              </label>
-
-                              <label className="custom-notes-field">
-                                <span>Notes</span>
-                                <textarea
-                                  value={groupDetails.notes || ""}
-                                  placeholder="Add context, questions, or considerations for your evaluation plan."
-                                  onChange={(event) =>
-                                    onUpdateInterestHolderDetail(
-                                      selectedOutcome.id,
-                                      group.id,
-                                      "notes",
-                                      event.target.value
-                                    )
-                                  }
-                                />
-                              </label>
-                            </div>
-                          </details>
-                        </div>
-                      );
-                    })}
-                  </div>
+                  <section className="interest-selected-holder-section" aria-label={`Selected interest holders for ${selectedOutcome.name}`}>
+                    <h3>Selected interest holders ({activeOutcomeSelectionCount})</h3>
+                    {selectedHolderRows.length ? (
+                      <div className="recommendation-list">{selectedHolderRows.map(renderHolderCard)}</div>
+                    ) : (
+                      <p className="interest-no-holders">No interest holders selected for {selectedOutcome.name} yet. Choose starting-point recommendations below or add project-specific groups.</p>
+                    )}
+                  </section>
+                  <section className="interest-more-holder-section" aria-label={`Additional recommendations for ${selectedOutcome.name}`}>
+                    <h3>Starting-point recommendations</h3>
+                    {remainingRecommendations.length ? (
+                      <div className="recommendation-list">{remainingRecommendations.map(renderHolderCard)}</div>
+                    ) : <p className="interest-no-holders">All starting-point recommendations have been selected. Add other groups below as needed.</p>}
+                  </section>
 
                   <CustomInterestHolderPanel
                     activeOutcome={selectedOutcome}
+                    selectedGroupsShownAbove
                     customGroups={customInterestHolderGroups}
                     customSelections={customInterestHolderSelections}
                     onAddCustomGroup={onAddCustomInterestHolder}
