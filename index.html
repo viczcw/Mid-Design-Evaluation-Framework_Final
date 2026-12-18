@@ -7567,6 +7567,12 @@
     .plan-summary-touchpoint-heading > div { min-width:0; }
     .plan-summary-touchpoint-heading .text-action-button { font-size:.75rem; font-weight:600; }
     .plan-summary-no-link { color:var(--ink-soft); font-style:italic; margin:8px 0 0; }
+    .plan-inline-review { display:inline-block; margin-left:5px; padding:2px 6px; font-size:.72rem; font-style:normal; font-weight:650; color:var(--ink); background:var(--notice); border:1px solid var(--notice-line); border-radius:5px; }
+    .plan-review-criteria { margin:10px 0 14px; font-size:.84rem; }
+    .plan-review-criteria summary { cursor:pointer; font-weight:650; color:var(--accent-dark); }
+    .plan-review-criteria ul { padding-left:20px; margin:8px 0; }
+    .plan-review-criteria li { margin:4px 0; }
+    .plan-review-criteria p { margin:5px 0 0; color:var(--ink-soft); }
     .plan-summary-review-context { color:var(--ink-soft); font-size:.85rem; font-weight:550; margin:3px 0 0; }
     .plan-summary-review-label { color:var(--ink); background:var(--notice); border-radius:5px; padding:6px 8px; }
     .plan-refinement-worksheet { margin-top:22px; }
@@ -15822,7 +15828,31 @@
       }));
     }
 
-    function PlanTouchpointSummary({ view, selectedOutcomes, touchpoints, strategyHolderAssignmentProps, interestHolderDetails, customInterestHolderGroups, onEditOutcome, onEditStrategy }) {
+    function getWorkingPlanReviewItems(selectedOutcomes, touchpoints, strategyHolderAssignmentProps) {
+      const items = [];
+      selectedOutcomes.forEach((outcome) => {
+        const outcomeTouchpoints = touchpoints.filter((point) => point.outcome.id === outcome.id);
+        const holders = strategyHolderAssignmentProps(outcome.id, "").availableGroups;
+        const outcomeIssues = [];
+        if (!holders.length) outcomeIssues.push("No interest holders selected for this outcome");
+        if (!outcomeTouchpoints.length) outcomeIssues.push("No evaluation strategies selected for this outcome");
+        if (outcomeIssues.length) items.push({ type: "outcome", key: "outcome:" + outcome.id, outcome, issues: outcomeIssues, targetSection: !holders.length ? "holders" : "strategies" });
+        // If the outcome has no strategy at all, review that outcome first, rather
+        // than counting every holder as an additional copy of the same gap.
+        if (outcomeTouchpoints.length) holders.forEach((holder) => {
+          if (!outcomeTouchpoints.some((point) => point.holders.some((link) => link.id === holder.id))) {
+            items.push({ type: "holder", key: "holder:" + outcome.id + ":" + holder.id, outcome, holder,
+              issues: ["No evaluation strategy linked to this selected interest holder for this outcome"], targetSection: "strategies" });
+          }
+        });
+        outcomeTouchpoints.filter((point) => point.issues.length).forEach((point) => {
+          items.push({ type: "strategy", key: point.key, outcome, point, issues: point.issues });
+        });
+      });
+      return items;
+    }
+
+    function PlanTouchpointSummary({ view, selectedOutcomes, touchpoints, reviewItems, strategyHolderAssignmentProps, interestHolderDetails, customInterestHolderGroups, onEditOutcome, onEditStrategy }) {
       const holderMap = new Map();
       selectedOutcomes.forEach((outcome) => {
         strategyHolderAssignmentProps(outcome.id, "").availableGroups.forEach((holder) => {
@@ -15836,7 +15866,6 @@
         if (!strategyMap.has(key)) strategyMap.set(key, []);
         strategyMap.get(key).push(touchpoint);
       });
-      const reviewItems = touchpoints.filter((touchpoint) => touchpoint.issues.length);
       const edit = (point) => onEditStrategy(point.outcome.id, point.strategy.id);
       const renderTouchpoint = (point, showHolders = true) => (
         <article className={`plan-summary-touchpoint${showHolders ? " is-outcome-summary" : ""}`} key={point.key}>
@@ -15854,22 +15883,34 @@
         </article>
       );
       if (view === "review") return (
-        <section className="plan-summary-panel" aria-label="Review-needed strategies">
-          <h3>Review needed</h3>
-          <p>Resolve open assignments and interview questions when you are ready. You can save an intentionally incomplete working draft.</p>
-          {reviewItems.length ? reviewItems.map((point) => (
-            <article className="plan-summary-card" key={point.key}>
+        <section className="plan-summary-panel" aria-label="Review-needed items">
+          <h3>Review needed ({reviewItems.length})</h3>
+          <p>These checks identify gaps in your selections and linkages, not the quality or completeness of the evaluation itself. You can save an intentionally incomplete working draft.</p>
+          <details className="plan-add-panel plan-review-criteria">
+            <summary>How are review items determined?</summary>
+            <ul>
+              <li><strong>Outcome:</strong> No interest holders or no evaluation strategies selected for an included outcome.</li>
+              <li><strong>Interest holder:</strong> A selected group is not linked to any strategy for that outcome, even though strategies are selected.</li>
+              <li><strong>Strategy:</strong> No assigned interest holder, a previously linked group or outcome changed and requires review, or a selected interview strategy has no questions or prompts.</li>
+            </ul>
+            <p>Each affected outcome, interest-holder group within an outcome, or strategy within an outcome counts once. When an outcome has no strategies at all, its missing-strategy gap is counted at the outcome level instead of counting every unlinked group again. Only included outcomes are checked.</p>
+          </details>
+          {reviewItems.length ? reviewItems.map((item) => (
+            <article className="plan-summary-card" key={item.key}>
               <div className="plan-summary-touchpoint-heading">
                 <div>
-                  <h4 className="plan-summary-group-title">{point.strategy.name}</h4>
-                  <p className="plan-summary-review-context">Outcome: {point.outcome.name}</p>
+                  <span className="plan-summary-level-label">{item.type === "holder" ? "Interest holder" : item.type === "strategy" ? "Evaluation strategy" : "Implementation outcome"}</span>
+                  <h4 className="plan-summary-group-title">{item.type === "strategy" ? item.point.strategy.name : item.type === "holder" ? item.holder.label : item.outcome.name}</h4>
+                  {item.type !== "outcome" && <p className="plan-summary-review-context">Outcome: {item.outcome.name}</p>}
                 </div>
-                <button className="button secondary" type="button" onClick={() => edit(point)}>Review strategy →</button>
+                {item.type === "strategy" ? <button className="button secondary" type="button" onClick={() => edit(item.point)}>Review strategy →</button> :
+                  <button className="button secondary" type="button" onClick={() => onEditOutcome(item.outcome.id, undefined, item.targetSection)}>{item.type === "holder" ? "Review strategy links →" : "Review outcome →"}</button>}
               </div>
-              <ul>{point.issues.map((issue) => <li key={issue}>{issue}</li>)}</ul>
-              {point.staleLinks.length > 0 && <p>Previous links: {point.staleLinks.map((holder) => holder.label).join("; ")}</p>}
+              <ul>{item.issues.map((issue) => <li key={issue}>{issue}</li>)}</ul>
+              {item.point && item.point.staleLinks.length > 0 && <p>Previous links: {item.point.staleLinks.map((holder) => holder.label).join("; ")}</p>}
+              {item.type === "holder" && <p>Consider linking a relevant strategy, revising the group selection, or keeping this item open in your draft.</p>}
             </article>
-          )) : <p className="plan-empty-state">{touchpoints.length ? "No review-needed strategy assignments or interview prompts." : "No strategies selected yet. Add strategies in By outcome to begin."}</p>}
+          )) : <p className="plan-empty-state">{selectedOutcomes.length ? "No outstanding selection or linkage gaps detected. Review the plan for project-specific evidence needs, logistics, and approvals before conducting an evaluation." : "No outcomes included yet. Use By outcome to select outcomes for your working plan."}</p>}
         </section>
       );
       if (view === "holder") return (
@@ -15898,7 +15939,7 @@
                       <span className="plan-summary-level-label plan-summary-linked-label">Linked evaluation strategies</span>
                       {points.map((point) => renderTouchpoint(point, false))}
                     </div>
-                  ) : <p className="plan-summary-no-link">No evaluation strategies linked to this group for this outcome yet.</p>}
+                  ) : <p className="plan-summary-no-link">No evaluation strategies linked to this group for this outcome yet. <span className="plan-inline-review">Needs review</span></p>}
                 </section>;
               })}
             </article>
@@ -15960,12 +16001,14 @@
       const selectedOutcomes = OUTCOME_DISPLAY_ITEMS.filter((outcome) => selectedOutcomeSet.has(outcome.id));
       const [planView, setPlanView] = useState("outcome");
       const touchpoints = getWorkingPlanTouchpoints(selectedOutcomes, evaluationStrategySelections, strategyHolderAssignmentProps, evaluationStrategyNotes, interviewPromptSelections, customInterviewPrompts);
-      const reviewCount = touchpoints.filter((point) => point.issues.length).length;
-      function editPlanOutcome(outcomeId, strategyId) {
+      const reviewItems = getWorkingPlanReviewItems(selectedOutcomes, touchpoints, strategyHolderAssignmentProps);
+      const reviewCount = reviewItems.length;
+      function editPlanOutcome(outcomeId, strategyId, section) {
         setActiveOutcomeId(outcomeId);
         setPlanView("outcome");
         window.requestAnimationFrame(() => window.requestAnimationFrame(() => {
-          const target = document.getElementById(strategyId ? `plan-strategy-${outcomeId}-${strategyId}` : `plan-workspace-${outcomeId}`);
+          const target = document.getElementById(strategyId ? `plan-strategy-${outcomeId}-${strategyId}` : section ? `plan-${section}-${outcomeId}` : `plan-workspace-${outcomeId}`);
+          target?.setAttribute("tabindex", "-1");
           target?.scrollIntoView({ behavior: "smooth", block: "start" });
           target?.focus({ preventScroll: true });
         }));
@@ -16330,7 +16373,7 @@
                   )}
                 </div>
                 {planView !== "outcome" ? (
-                  <PlanTouchpointSummary view={planView} selectedOutcomes={selectedOutcomes} touchpoints={touchpoints}
+                  <PlanTouchpointSummary view={planView} selectedOutcomes={selectedOutcomes} touchpoints={touchpoints} reviewItems={reviewItems}
                     strategyHolderAssignmentProps={strategyHolderAssignmentProps} interestHolderDetails={interestHolderDetails}
                     customInterestHolderGroups={customInterestHolderGroups} onEditOutcome={editPlanOutcome} onEditStrategy={editPlanOutcome} />
                 ) : <div className="plan-builder-layout">
