@@ -6606,6 +6606,31 @@
       border-color: var(--io-color);
     }
 
+    /* Relevant outcomes remain distinguishable even when a different tab is open. */
+    .outcomes-content .outcome-nav-item.is-plan-selected .outcome-button {
+      color: var(--io-color);
+      background: var(--io-relevance-bg);
+      border-color: var(--io-border);
+      border-left-color: var(--io-color);
+      font-weight: 760;
+    }
+
+    /* Viewing an outcome is separate from including it in the plan. */
+    .outcomes-content .outcome-nav-item .outcome-button[aria-selected="true"] {
+      background: var(--io-definition-bg);
+      border-color: var(--io-color);
+      box-shadow: inset 0 0 0 1px var(--io-color);
+    }
+
+    .outcomes-content .outcome-sidebar-selection-count {
+      margin-top: 11px;
+      padding-top: 10px;
+      border-top: 1px solid var(--line);
+      color: var(--accent-dark);
+      font-weight: 760;
+      font-variant-numeric: tabular-nums;
+    }
+
     /* Right content cards: same depth relationships as the original page. */
     .outcomes-content .outcome-detail .outcome-definition {
       background: var(--io-definition-bg);
@@ -10596,7 +10621,7 @@
             ],
           },
           {
-            text: "Consider penetration relative to the eligible population or delivery system. For example, penetration may be reflected by the proportion of eligible people who use the service or the proportion of eligible or trained providers who actually deliver it.",
+            text: "Consider penetration relative to the intended delivery system. For example, examine the proportion of intended departments or teams in which the innovation is integrated into routine service processes, or the proportion of eligible or trained providers who routinely deliver it. Individual recipient access and participation are addressed under Reach in this guide.",
             citations: [
               "Proctor et al., 2011",
             ],
@@ -12286,12 +12311,14 @@
                 <div className="outcome-sidebar-guide">
                   <strong>Select one outcome at a time to review</strong>
                   <p>
-                    Each implementation outcome is displayed individually. Select an
-                    outcome below to review its definition, mid-design relevance, key
-                    considerations, and case evidence. Use the checkmark to mark outcomes
-                    that are relevant to your project. Your selections will carry over
-                    to your final evaluation plan.
+                    Select an outcome name to review its definition, mid-design relevance,
+                    key considerations, and case evidence. Check the box to mark it as
+                    relevant to your project. Your selections carry into Interest Holders,
+                    Evaluation Strategies, and your Working Evaluation Plan.
                   </p>
+                  <div className="outcome-sidebar-selection-count" role="status" aria-live="polite" aria-atomic="true">
+                    {outcomePageItems.filter((outcome) => selectedOutcomeIds.has(outcome.id)).length} of {outcomePageItems.length} outcomes selected
+                  </div>
                 </div>
 
                 <div
@@ -12303,7 +12330,7 @@
                     const isRelevant = selectedOutcomeIds.has(outcome.id);
 
                     return (
-                      <div className={`outcome-nav-item ${OUTCOME_CATEGORY_CLASS[outcome.relevance?.tag] || ""}`} role="presentation" key={outcome.id}>
+                      <div className={`outcome-nav-item ${OUTCOME_CATEGORY_CLASS[outcome.relevance?.tag] || ""}${isRelevant ? " is-plan-selected" : ""}`} role="presentation" key={outcome.id}>
                         <button
                           id={`outcome-tab-${outcome.id}`}
                           className="outcome-button"
@@ -17062,7 +17089,7 @@
 
           <main id="main-content" tabIndex="-1">
             <div className="guide-revisit-note">
-              <div className="container">You can return to any section as your experience evolves.</div>
+              <div className="container">You can return to any section as your experience evolves. Your selections and notes carry across the guide.</div>
             </div>
             <div className="container guide-readiness-wrapper">
               <ProjectReadinessNotice route={route} project={projectData} />
