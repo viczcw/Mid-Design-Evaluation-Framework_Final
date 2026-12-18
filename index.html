@@ -13238,9 +13238,9 @@
                         ecv: "Pre/post questionnaires, scored procedural checklists, and simulation success assessed clinician learning and skills; satisfaction ratings, AIM/FIM, and open-ended feedback contextualized the findings.",
                         contraception: "Formative human-centered design research and longitudinal qualitative interviews with mentees and comparison-group women helped examine how peer support influenced contraceptive knowledge, agency, and experiences of service use.",
                       }[caseId]}</p>
-                      <a className="strategy-holder-change-link" href={`#resource-case-${caseId}`}>Read the full case in Resources →</a>
                     </>
                   )}
+                <a className="strategy-holder-change-link" href={`#resource-case-${caseId}`}>Read the full case in Resources →</a>
               </article>
             ))}
           </div>
@@ -13265,7 +13265,7 @@
     }) {
       const includedOutcomeIds = new Set(implementationOutcomeSelections || []);
       const selectedOutcomeItems = OUTCOME_DISPLAY_ITEMS.filter((outcome) => includedOutcomeIds.has(outcome.id));
-      const [outcomeFilter, setOutcomeFilter] = useState("all");
+      const [outcomeFilter, setOutcomeFilter] = useState(() => selectedOutcomeItems.length ? "selected" : "all");
       const effectiveFilter = outcomeFilter === "selected" && selectedOutcomeItems.length ? "selected" : "all";
       const recommendationOutcomeItems = effectiveFilter === "selected" ? selectedOutcomeItems : OUTCOME_DISPLAY_ITEMS;
       const [selectedOutcomeId, setSelectedOutcomeId] = useState(() =>
@@ -13621,14 +13621,14 @@
               </div>
 
               <div className="interest-outcome-filter" role="group" aria-label="Filter outcomes for interest-holder recommendations">
-                <button type="button" aria-pressed={effectiveFilter === "all"}
-                  onClick={() => setOutcomeFilter("all")}>All outcomes ({OUTCOME_DISPLAY_ITEMS.length})</button>
                 <button type="button" aria-pressed={effectiveFilter === "selected"} disabled={!selectedOutcomeItems.length}
                   onClick={() => setOutcomeFilter("selected")}>Selected outcomes ({selectedOutcomeItems.length})</button>
+                <button type="button" aria-pressed={effectiveFilter === "all"}
+                  onClick={() => setOutcomeFilter("all")}>All outcomes ({OUTCOME_DISPLAY_ITEMS.length})</button>
               </div>
               <p className="interest-filter-help">
                 {selectedOutcomeItems.length
-                  ? "Your selected outcomes carry over from Implementation Outcomes. All outcomes are available to explore; choose Selected outcomes to focus on your priorities."
+                  ? "Your selected outcomes carry over from Implementation Outcomes. Choose All outcomes to explore or mark additional outcomes as relevant."
                   : "No outcomes selected yet. All outcomes are shown so you can explore and mark relevant outcomes here or in Implementation Outcomes."}
               </p>
 
@@ -14420,10 +14420,10 @@
               </div>
 
               <div className="interest-outcome-filter" role="group" aria-label="Filter outcomes for evaluation strategies">
-                <button type="button" aria-pressed={effectiveFilter === "all"}
-                  onClick={() => setOutcomeFilter("all")}>All outcomes ({OUTCOME_DISPLAY_ITEMS.length})</button>
                 <button type="button" aria-pressed={effectiveFilter === "selected"} disabled={!selectedOutcomeItems.length}
                   onClick={() => setOutcomeFilter("selected")}>Selected outcomes ({selectedOutcomeItems.length})</button>
+                <button type="button" aria-pressed={effectiveFilter === "all"}
+                  onClick={() => setOutcomeFilter("all")}>All outcomes ({OUTCOME_DISPLAY_ITEMS.length})</button>
               </div>
               <p className="interest-filter-help">{selectedOutcomeItems.length
                 ? "Your selections carry over from Implementation Outcomes. Choose All outcomes to explore or mark additional outcomes as relevant."
