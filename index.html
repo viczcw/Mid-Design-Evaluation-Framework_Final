@@ -7530,6 +7530,41 @@
       border-radius: 6px; font-weight: 900; font-size: .72rem; cursor: pointer;
     }
     .plan-outcome-check.is-selected { color: white; background: var(--accent); border-color: var(--accent); }
+    .plan-view-controls { display:flex; flex-wrap:wrap; gap:8px; margin:16px 0; }
+    .plan-view-controls button {
+      padding:9px 15px; border:1px solid var(--line); border-radius:8px;
+      background:var(--surface); color:var(--ink-soft); font:inherit; font-size:.84rem; font-weight:650; cursor:pointer;
+    }
+    .plan-view-controls button[aria-pressed="true"] { background:var(--accent-soft); color:var(--accent-dark); border-color:var(--accent); }
+    .plan-view-controls button.has-review-items:not([aria-pressed="true"]) { background:var(--notice); border-color:var(--notice-line); }
+    .plan-sidebar-outcome-group { grid-column:1/-1; font-size:.76rem; font-weight:700; color:var(--ink-soft); margin:7px 0 2px; }
+    .plan-outcome-nav-item.is-included .plan-outcome-nav-button:not(.is-active) { background:var(--accent-soft); }
+    .plan-outcome-nav-item.is-excluded .plan-outcome-nav-button:not(.is-active) { color:var(--ink-soft); background:var(--surface); }
+    .plan-add-more { margin-top:16px; }
+    .plan-add-more > summary { color:var(--accent-dark); font-weight:700; cursor:pointer; }
+    .plan-add-more .plan-all-options-grid { margin-top:10px; }
+    .plan-note-preview { font-size:.83rem; white-space:pre-wrap; overflow-wrap:anywhere; color:var(--ink-soft); margin:8px 0; }
+    .plan-summary-panel, .plan-refinement-worksheet { background:var(--surface); border:1px solid var(--line); border-radius:var(--radius-large); padding:clamp(18px, 3vw, 30px); }
+    .plan-summary-panel > h3, .plan-refinement-worksheet > h3 { margin:0 0 6px; }
+    .plan-summary-panel > p, .plan-refinement-worksheet > p { color:var(--ink-soft); font-size:.87rem; margin:0 0 14px; }
+    .plan-summary-card, .plan-refinement-entry { padding:14px 16px; border:1px solid var(--line); border-radius:10px; background:white; margin-top:12px; }
+    .plan-summary-card h4, .plan-refinement-entry h4 { font-size:1rem; margin:0 0 8px; }
+    .plan-summary-card p, .plan-summary-card li { font-size:.84rem; line-height:1.45; }
+    .plan-summary-outcome { margin-top:10px; padding-top:10px; border-top:1px solid var(--line); }
+    .plan-summary-touchpoint { padding:10px 12px; border:1px solid var(--line); border-radius:8px; margin-top:8px; }
+    .plan-summary-touchpoint p { margin:5px 0 0; }
+    .plan-summary-touchpoint-heading, .plan-refinement-entry-heading { display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:6px 12px; }
+    .plan-summary-review-label { color:var(--ink); background:var(--notice); border-radius:5px; padding:6px 8px; }
+    .plan-refinement-worksheet { margin-top:22px; }
+    .plan-refinement-entry { margin-bottom:12px; }
+    .plan-refinement-fields { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:12px; }
+    .plan-refinement-fields label:first-child { grid-column:1/-1; }
+    .plan-refinement-fields textarea { min-height:90px; }
+    .plan-refinement-worksheet > .button { margin-top:4px; }
+    @media (max-width: 680px) {
+      .plan-refinement-fields { grid-template-columns:minmax(0,1fr); }
+      .plan-sidebar-outcome-group, .plan-builder-sidebar-label { grid-column:1/-1; }
+    }
     .plan-outcome-check:hover { border-color: var(--accent); }
     .save-plan-reminder-actions { margin-top: 18px; display: grid; gap: 9px; }
     .save-plan-reminder-actions .button { width: 100%; text-align: center; }
@@ -10929,6 +10964,7 @@
     const GUIDE_SECTION_ROUTES = {
       "outcome-recommendations-title": "interest-holders",
       "evaluation-plan-builder-content": "final-plan",
+      "plan-refinement-worksheet-title": "final-plan",
       "resource-case-hpv": "resources",
       "resource-case-ecv": "resources",
       "resource-case-contraception": "resources",
@@ -13039,7 +13075,7 @@
             </div>
           )}
 
-          {customGroups.length > 0 && (
+          {customGroups.length > 0 && !(isPlan && selectedGroupsShownAbove) && (
             <div className="custom-interest-holder-list">
               {customGroups.filter((group) => selectedGroupsShownAbove ? !selectedForOutcome.has(group.id) : !isPlan || selectedForOutcome.has(group.id)).map((group) => {
                 const isSelected = selectedForOutcome.has(group.id);
@@ -13884,7 +13920,7 @@
       const availableIds = new Set(availableGroups.map((group) => group.id));
       const activeCount = links.filter((link) => availableIds.has(link.id)).length;
       const unavailable = links.filter((link) => !availableIds.has(link.id));
-      const needsReview = assignment.needsReview || unavailable.length > 0 || !included;
+      const needsReview = assignment.needsReview || unavailable.length > 0 || !included || activeCount === 0;
       return (
         <section className="strategy-holder-assignment" aria-label="Interest holders for this strategy">
           <div className="strategy-holder-assignment-heading">
@@ -13898,8 +13934,9 @@
               <strong>Needs review.</strong>{" "}
               {!included ? "This outcome is not included in the working plan. Your links are saved as a draft." :
                 unavailable.length ? "Some previously linked groups are no longer selected for this outcome. Restore them in Interest Holders or remove their links below." :
+                !activeCount ? "Assign the interest holders you intend to engage, or leave this strategy incomplete for now." :
                 "An earlier outcome or linked group selection changed. Review your assignments before continuing."}
-              {included && !unavailable.length && <button type="button" className="text-action-button" onClick={onReview}>Mark reviewed</button>}
+              {included && !unavailable.length && activeCount > 0 && assignment.needsReview && <button type="button" className="text-action-button" onClick={onReview}>Mark reviewed</button>}
             </div>
           )}
           {availableGroups.length ? (
@@ -13946,6 +13983,8 @@
           className={`strategy-row${
             isSelected ? " is-selected" : ""
           }`}
+          id={compactWhenUnselected ? `plan-strategy-${outcomeId}-${strategy.id}` : undefined}
+          tabIndex={compactWhenUnselected ? -1 : undefined}
         >
           <button
             className="strategy-row-select-button"
@@ -13990,6 +14029,7 @@
             </div>
           )}
 
+          {compactWhenUnselected && isSelected && note && <p className="plan-note-preview"><strong>Project notes:</strong> {note}</p>}
           <details className="custom-notes-editor">
             <summary>Add notes for this strategy</summary>
             <div className="custom-notes-fields one-column">
@@ -14668,7 +14708,7 @@
                 prompts={EVALUATION_STRATEGY_REFLECTION}
                 note={reflectionNote}
                 onChangeNote={onChangeReflectionNote}
-                followUpLink={<a href="#evaluation-plan-builder-content">Review and refine your touchpoints in Working Evaluation Plan →</a>}
+                followUpLink={<a href="#plan-refinement-worksheet-title">Use findings to refine your design in Working Evaluation Plan →</a>}
               />
 
               <div className="next-step interest-next-step has-step-navigation">
@@ -14783,6 +14823,7 @@
       isRecommended = false,
       onToggle,
       onUpdateDetail,
+      onDeleteCustom,
     }) {
       return (
         <article className={`plan-holder-card${isSelected ? " is-selected" : ""}`}>
@@ -14807,12 +14848,15 @@
             </div>
           </div>
 
-          {isSelected && <p className="plan-holder-description">{group.description}</p>}
+          {isSelected && group.description && <p className="plan-holder-description">{group.description}</p>}
+          {isSelected && group.isCustom && <span className="plan-holder-recommendation">Custom group</span>}
+          {isSelected && details?.examples && <p className="plan-note-preview"><strong>Project-specific examples:</strong> {details.examples}</p>}
+          {isSelected && details?.notes && <p className="plan-note-preview"><strong>Notes:</strong> {details.notes}</p>}
 
           {isSelected && <details>
             <summary>Review context and project notes</summary>
             <div className="plan-holder-context">
-              <p><strong>Legitimate interest:</strong> {group.legitimateInterest}</p>
+              {group.legitimateInterest && <p><strong>Legitimate interest:</strong> {group.legitimateInterest}</p>}
               <div className="custom-notes-fields">
                 <label className="custom-notes-field">
                   <span>Project-specific examples</span>
@@ -14847,6 +14891,7 @@
               </div>
             </div>
           </details>}
+          {group.isCustom && onDeleteCustom && <button className="text-action-button quiet" type="button" onClick={() => onDeleteCustom(group.id)}>Delete custom group</button>}
         </article>
       );
     }
@@ -14921,7 +14966,7 @@
       };
 
       return (
-        <article className={`plan-interview-card${isSelected ? " is-selected" : ""}`}>
+        <article id={`plan-strategy-${outcomeId}-${INTERVIEW_STRATEGY.id}`} tabIndex={-1} className={`plan-interview-card${isSelected ? " is-selected" : ""}`}>
           <button
             className="strategy-row-select-button"
             type="button"
@@ -14943,6 +14988,7 @@
           <p className="strategy-row-description">{getInterviewStrategyDescription(outcomeId)}</p>
           {holderAssignment && <StrategyHolderAssignment {...holderAssignment} />}
           <div className="plan-interview-prompts">
+            {selectedPromptSet.size === 0 && customPrompts.length === 0 && <div className="strategy-holder-review" role="status"><strong>Needs review.</strong> No interview questions or prompts selected yet. Select relevant prompts or add project-specific questions below.</div>}
             <div className="interview-prompts-header">
               <h4>
                 Interview prompts
@@ -15011,6 +15057,7 @@
             </details>
           </div>
 
+          {note && <p className="plan-note-preview"><strong>Project notes:</strong> {note}</p>}
           <details className="custom-notes-editor">
             <summary>Add notes for this strategy</summary>
             <div className="custom-notes-fields one-column">
@@ -15265,12 +15312,14 @@
             const unavailable = links.filter((link) => !available.has(link.id));
             return <>
               <PlanPrintField label="Interest holders for this strategy" value={valid.map((link) => link.label).join("; ") || "Not assigned yet"} />
-              {(holderAssignment.assignment.needsReview || unavailable.length > 0) &&
+              {(holderAssignment.assignment.needsReview || unavailable.length > 0 || !valid.length) &&
                 <PlanPrintField label="Assignment review" value={unavailable.length
                   ? `Needs review — previous links no longer selected: ${unavailable.map((link) => link.label).join("; ")}`
-                  : "Needs review — earlier selections changed."} />}
+                  : !valid.length ? "Needs review — no interest holders assigned." : "Needs review — earlier selections changed."} />}
             </>;
           })()}
+          {isInterview && selectedInterviewPromptIds.size === 0 && customPrompts.length === 0 &&
+            <PlanPrintField label="Interview prompt review" value="Needs review — no interview questions or prompts selected." />}
           <PlanPrintField label="Project notes" value={note} />
         </article>
       );
@@ -15349,6 +15398,7 @@
 
     function PlanPrintSummary({
       strategyHolderAssignmentProps,
+      designRefinementEntries,
       projectName,
       selectedOutcomes,
       interestHolderSelections,
@@ -15391,7 +15441,7 @@
             {projectName.trim() && <p className="plan-print-project-name"><strong>Project / Team:</strong> {projectName}</p>}
             <p>
               Working plan developed using the Mid-Design Evaluation Guide.
-              Review and revise this document as the project develops.
+              Review and revise this document as the project develops. It is a foundation for a project-specific evaluation plan, not a complete protocol. Before conducting an evaluation, determine logistics, sampling, measures, timing, analysis, and any necessary approvals.
             </p>
           </header>
 
@@ -15503,6 +15553,7 @@
                             <p className="plan-print-item-title">
                               {group.name}
                             </p>
+                            {interestHolderDetails[outcome.id]?.[group.id]?.examples && <PlanPrintField label="Project-specific examples" value={interestHolderDetails[outcome.id][group.id].examples} />}
                             <PlanPrintField
                               label="Notes"
                               value={interestHolderDetails[outcome.id]?.[group.id]?.notes ?? group.note ?? ""}
@@ -15619,6 +15670,18 @@
             </div>
           </section>
 
+          <section className="plan-print-major-section">
+            <h2>Use findings to refine your design</h2>
+            {designRefinementEntries.filter((entry) => DESIGN_REFINEMENT_FIELDS.some((field) => entry[field.id].trim())).length ? (
+              designRefinementEntries.filter((entry) => DESIGN_REFINEMENT_FIELDS.some((field) => entry[field.id].trim())).map((entry, index) => (
+                <article key={entry.id} className="plan-print-item">
+                  <h3>Findings and design decisions {index + 1}</h3>
+                  {DESIGN_REFINEMENT_FIELDS.map((field) => <PlanPrintField key={field.id} label={field.label} value={entry[field.id]} />)}
+                </article>
+              ))
+            ) : <p className="plan-print-empty">No findings or design decisions recorded yet.</p>}
+          </section>
+
           {includeReferences && (
             <section className="plan-print-major-section plan-print-references">
               <h2>References Cited in This Plan</h2>
@@ -15664,8 +15727,174 @@
       );
     }
 
+    const DESIGN_REFINEMENT_FIELDS = [
+      { id: "evidence", label: "Evidence / findings", placeholder: "What did you learn from your evaluation?" },
+      { id: "implications", label: "Implications for the innovation", placeholder: "What could these findings mean for the developing innovation?" },
+      { id: "decision", label: "Decision or potential design change", placeholder: "What might you retain, revise, or test?" },
+      { id: "question", label: "Question requiring more evidence", placeholder: "What remains uncertain?" },
+      { id: "nextActivity", label: "Next evaluation activity", placeholder: "What could you do next to address this question?" },
+    ];
+    function emptyDesignRefinementEntry(id) {
+      return { id, ...Object.fromEntries(DESIGN_REFINEMENT_FIELDS.map((field) => [field.id, ""])) };
+    }
+    function workingPlanFilenameBase(projectName) {
+      const prefix = (projectName.trim() || "Mid_Design").replace(/[^a-zA-Z0-9_-]+/g, "_").replace(/^[-_]+|[-_]+$/g, "").slice(0, 70) || "Mid_Design";
+      return prefix + "_Working_Evaluation_Plan";
+    }
+    function printWorkingPlan(projectName) {
+      const originalTitle = document.title;
+      document.title = workingPlanFilenameBase(projectName);
+      const restoreTitle = () => { document.title = originalTitle; };
+      window.addEventListener("afterprint", restoreTitle, { once: true });
+      try { window.print(); } catch (error) {
+        window.removeEventListener("afterprint", restoreTitle);
+        restoreTitle();
+        throw error;
+      }
+    }
+    function DesignRefinementWorksheet({ entries, onChange }) {
+      const rows = entries.length ? entries : [emptyDesignRefinementEntry("refinement-initial")];
+      function editEntry(id, field, value) {
+        onChange(rows.map((row) => row.id === id ? { ...row, [field]: value } : row));
+      }
+      function removeEntry(row) {
+        if (DESIGN_REFINEMENT_FIELDS.some((field) => row[field.id].trim()) && !window.confirm("Remove this findings and design decision entry?")) return;
+        onChange(rows.filter((item) => item.id !== row.id));
+      }
+      return (
+        <section className="plan-refinement-worksheet" aria-labelledby="plan-refinement-worksheet-title">
+          <h3 id="plan-refinement-worksheet-title">Use findings to refine your design</h3>
+          <p>After gathering evidence, record what you learned, how it may affect the innovation, and your next decision or evaluation activity. Leave fields blank until you have information to add.</p>
+          {rows.map((row, index) => (
+            <article className="plan-refinement-entry" key={row.id}>
+              <div className="plan-refinement-entry-heading">
+                <h4>Findings and design decisions {rows.length > 1 ? index + 1 : ""}</h4>
+                {rows.length > 1 && <button type="button" className="text-action-button quiet" onClick={() => removeEntry(row)}>Remove entry</button>}
+              </div>
+              <div className="plan-refinement-fields">
+                {DESIGN_REFINEMENT_FIELDS.map((field) => (
+                  <label key={field.id} className="custom-notes-field">
+                    <span>{field.label}</span>
+                    <textarea value={row[field.id]} placeholder={field.placeholder} onChange={(event) => editEntry(row.id, field.id, event.target.value)} />
+                  </label>
+                ))}
+              </div>
+            </article>
+          ))}
+          <button className="button secondary" type="button" onClick={() => onChange([...rows, emptyDesignRefinementEntry(`refinement-${Date.now()}-${Math.random().toString(36).slice(2, 7)}`)])}>Add another entry</button>
+        </section>
+      );
+    }
+
+    function getWorkingPlanTouchpoints(selectedOutcomes, evaluationStrategySelections, strategyHolderAssignmentProps, evaluationStrategyNotes, interviewPromptSelections, customInterviewPrompts) {
+      return selectedOutcomes.flatMap((outcome) => EVALUATION_STRATEGY_GROUPS.flatMap((group) => {
+        const selected = new Set(evaluationStrategySelections[outcome.id]?.[group.id] || []);
+        const candidates = group.strategies.filter((strategy) => strategy.outcomeId === outcome.id);
+        if (group.id === "qualitative") candidates.unshift(INTERVIEW_STRATEGY);
+        return candidates.filter((strategy) => selected.has(strategy.id)).map((strategy) => {
+          const info = strategyHolderAssignmentProps(outcome.id, strategy.id);
+          const ids = new Set(info.availableGroups.map((holder) => holder.id));
+          const holders = info.assignment.links.filter((link) => ids.has(link.id));
+          const staleLinks = info.assignment.links.filter((link) => !ids.has(link.id));
+          const isInterview = strategy.id === INTERVIEW_STRATEGY.id;
+          const promptCount = (interviewPromptSelections[outcome.id] || []).length + (customInterviewPrompts[outcome.id] || []).length;
+          const issues = [];
+          if (!holders.length) issues.push("No interest holder assigned yet");
+          if (staleLinks.length) issues.push("Previously linked groups no longer selected");
+          else if (info.assignment.needsReview) issues.push("Earlier outcome or interest-holder selection changed");
+          if (isInterview && !promptCount) issues.push("No interview questions or prompts selected");
+          return { key: outcome.id + ":" + strategy.id, outcome, strategy, group, holders, staleLinks, issues, isInterview, promptCount, note: evaluationStrategyNotes[outcome.id]?.[strategy.id] || "" };
+        });
+      }));
+    }
+
+    function PlanTouchpointSummary({ view, selectedOutcomes, touchpoints, strategyHolderAssignmentProps, interestHolderDetails, customInterestHolderGroups, onEditOutcome, onEditStrategy }) {
+      const holderMap = new Map();
+      selectedOutcomes.forEach((outcome) => {
+        strategyHolderAssignmentProps(outcome.id, "").availableGroups.forEach((holder) => {
+          if (!holderMap.has(holder.id)) holderMap.set(holder.id, { ...holder, outcomes: [] });
+          holderMap.get(holder.id).outcomes.push(outcome);
+        });
+      });
+      const strategyMap = new Map();
+      touchpoints.forEach((touchpoint) => {
+        const key = touchpoint.strategy.name;
+        if (!strategyMap.has(key)) strategyMap.set(key, []);
+        strategyMap.get(key).push(touchpoint);
+      });
+      const reviewItems = touchpoints.filter((touchpoint) => touchpoint.issues.length);
+      const edit = (point) => onEditStrategy(point.outcome.id, point.strategy.id);
+      const renderTouchpoint = (point, showHolders = true) => (
+        <article className="plan-summary-touchpoint" key={point.key}>
+          <div className="plan-summary-touchpoint-heading">
+            <strong>{showHolders ? point.outcome.name : point.strategy.name}</strong>
+            <button className="text-action-button" type="button" onClick={() => edit(point)}>Review strategy →</button>
+          </div>
+          {showHolders && <p><strong>Interest holders:</strong> {point.holders.map((holder) => holder.label).join("; ") || "Not assigned yet"}</p>}
+          {point.isInterview && <p>{point.promptCount} interview {point.promptCount === 1 ? "prompt" : "prompts"} selected</p>}
+          {point.note && <p className="plan-note-preview"><strong>Strategy notes:</strong> {point.note}</p>}
+          {point.issues.length > 0 && <p className="plan-summary-review-label">Needs review: {point.issues.join("; ")}.</p>}
+        </article>
+      );
+      if (view === "review") return (
+        <section className="plan-summary-panel" aria-label="Review-needed strategies">
+          <h3>Review needed</h3>
+          <p>Resolve open assignments and interview questions when you are ready. You can save an intentionally incomplete working draft.</p>
+          {reviewItems.length ? reviewItems.map((point) => (
+            <article className="plan-summary-card" key={point.key}>
+              <div className="plan-summary-touchpoint-heading">
+                <h4>{point.strategy.name} — {point.outcome.name}</h4>
+                <button className="button secondary" type="button" onClick={() => edit(point)}>Review strategy →</button>
+              </div>
+              <ul>{point.issues.map((issue) => <li key={issue}>{issue}</li>)}</ul>
+              {point.staleLinks.length > 0 && <p>Previous links: {point.staleLinks.map((holder) => holder.label).join("; ")}</p>}
+            </article>
+          )) : <p className="plan-empty-state">{touchpoints.length ? "No review-needed strategy assignments or interview prompts." : "No strategies selected yet. Add strategies in By outcome to begin."}</p>}
+        </section>
+      );
+      if (view === "holder") return (
+        <section className="plan-summary-panel" aria-label="Working plan by interest holder">
+          <h3>By interest holder</h3>
+          <p>Review each selected group, its covered outcomes, and explicitly linked evaluation strategies. Each outcome retains its own context and touchpoints.</p>
+          {holderMap.size ? [...holderMap.values()].map((holder) => (
+            <article className="plan-summary-card" key={holder.id}>
+              <h4>{holder.label}</h4>
+              {holder.outcomes.map((outcome) => {
+                const points = touchpoints.filter((point) => point.outcome.id === outcome.id && point.holders.some((link) => link.id === holder.id));
+                const details = interestHolderDetails[outcome.id]?.[holder.id] || {};
+                const note = details.notes ?? customInterestHolderGroups.find((group) => group.id === holder.id)?.note ?? "";
+                return <section className="plan-summary-outcome" key={outcome.id}>
+                  <div className="plan-summary-touchpoint-heading">
+                    <strong>{outcome.name}</strong>
+                    <button type="button" className="text-action-button" onClick={() => onEditOutcome(outcome.id)}>Edit outcome →</button>
+                  </div>
+                  {details.examples && <p className="plan-note-preview"><strong>Examples:</strong> {details.examples}</p>}
+                  {note && <p className="plan-note-preview"><strong>Notes:</strong> {note}</p>}
+                  {points.length ? points.map((point) => renderTouchpoint(point, false)) : <p>No evaluation strategies linked to this group for this outcome yet.</p>}
+                </section>;
+              })}
+            </article>
+          )) : <p className="plan-empty-state">No interest holders selected for included outcomes yet.</p>}
+        </section>
+      );
+      return (
+        <section className="plan-summary-panel" aria-label="Working plan by strategy">
+          <h3>By strategy</h3>
+          <p>Review the intended interest holders and outcomes for each strategy. Similar strategy names are grouped for comparison; each outcome-specific touchpoint remains separate.</p>
+          {strategyMap.size ? [...strategyMap.entries()].map(([name, points]) => (
+            <article key={name} className="plan-summary-card">
+              <h4>{name}</h4>
+              {points.map((point) => renderTouchpoint(point))}
+            </article>
+          )) : <p className="plan-empty-state">No evaluation strategies selected for included outcomes yet.</p>}
+        </section>
+      );
+    }
+
     function DevelopEvaluationPlanPage({
       strategyHolderAssignmentProps,
+      designRefinementEntries,
+      onChangeDesignRefinementEntries,
       projectName,
       onProjectNameChange,
       saveStatus,
@@ -15701,6 +15930,18 @@
     }) {
       const selectedOutcomeSet = new Set(implementationOutcomeSelections);
       const selectedOutcomes = OUTCOME_DISPLAY_ITEMS.filter((outcome) => selectedOutcomeSet.has(outcome.id));
+      const [planView, setPlanView] = useState("outcome");
+      const touchpoints = getWorkingPlanTouchpoints(selectedOutcomes, evaluationStrategySelections, strategyHolderAssignmentProps, evaluationStrategyNotes, interviewPromptSelections, customInterviewPrompts);
+      const reviewCount = touchpoints.filter((point) => point.issues.length).length;
+      function editPlanOutcome(outcomeId, strategyId) {
+        setActiveOutcomeId(outcomeId);
+        setPlanView("outcome");
+        window.requestAnimationFrame(() => window.requestAnimationFrame(() => {
+          const target = document.getElementById(strategyId ? `plan-strategy-${outcomeId}-${strategyId}` : `plan-workspace-${outcomeId}`);
+          target?.scrollIntoView({ behavior: "smooth", block: "start" });
+          target?.focus({ preventScroll: true });
+        }));
+      }
       const [activeOutcomeId, setActiveOutcomeId] = useState(
         selectedOutcomes[0]?.id || OUTCOMES[0].id
       );
@@ -15852,8 +16093,7 @@
               </p>
 
               <p className="develop-plan-intro-instruction">
-                Review your plan by implementation outcome and refine the interest holders and evaluation
-                strategies you may want to carry forward.
+                Review your plan by implementation outcome, interest holder, or strategy. This working plan provides a foundation for a project-specific evaluation plan. Before conducting an evaluation, decide on logistics, sampling, measures, timing, analysis, and any necessary approvals.
               </p>
 
               <button
@@ -15904,17 +16144,17 @@
                       <button className="button" type="button" aria-haspopup="dialog"
                         aria-expanded={showPrintOptions} aria-controls="plan-print-options"
                         onClick={() => setShowPrintOptions(true)}>
-                        Save &amp; Print Plan
+                        Save &amp; Print Working Plan
                       </button>
                       <button className="button secondary" type="button" onClick={onLoadProject}>
-                        Load Project (.json)
+                        Load Working Plan (.json)
                       </button>
                     </div>
                     <p className={`plan-session-note${saveStatus === "unavailable" ? " is-error" : ""}`}
                       role={saveStatus === "unavailable" ? "alert" : undefined}>
                       {saveStatus === "unavailable"
-                        ? "Automatic saving is unavailable in this browser. Use Save & Print Plan to download a JSON backup."
-                        : "Progress saves automatically in this browser. Save & Print downloads an editable JSON file and opens PDF printing; load the JSON to continue on another device."}
+                        ? "Automatic saving is unavailable in this browser. Use Save & Print Working Plan to download a JSON backup."
+                        : "Progress saves automatically in this browser. Save & Print Working Plan downloads an editable JSON file and opens PDF printing, or save the editable draft only. Load the JSON to continue on another device."}
                     </p>
                     {projectNotice && <p className="plan-project-notice" role="status">{projectNotice}</p>}
                   </div>
@@ -15940,7 +16180,7 @@
                     >
                       <div className="plan-print-options-header">
                         <div className="plan-print-options-header-copy">
-                          <h3 id="plan-print-options-title">Save &amp; Print Your Evaluation Plan</h3>
+                          <h3 id="plan-print-options-title">Save &amp; Print Your Working Evaluation Plan</h3>
                           <p id="plan-print-options-description">
                             Download an editable project file and prepare a reader-friendly PDF for sharing or submission.
                           </p>
@@ -16015,11 +16255,14 @@
                           onClick={() => {
                             if (!onSaveProject()) return;
                             setShowPrintOptions(false);
-                            window.setTimeout(() => window.print(), 180);
+                            window.setTimeout(() => printWorkingPlan(projectName), 180);
                           }}
                         >
-                          Save Project &amp; Print PDF
+                          Save Working Plan &amp; Print PDF
                         </button>
+                        <button className="button secondary" type="button" onClick={() => {
+                          if (onSaveProject()) setShowPrintOptions(false);
+                        }}>Save editable working plan (.json) only</button>
                       </div>
                     </section>
                   </div>
@@ -16032,7 +16275,7 @@
                       aria-labelledby="save-plan-reminder-title" aria-describedby="save-plan-reminder-description">
                       <div className="plan-print-options-header">
                         <div className="plan-print-options-header-copy">
-                          <h3 id="save-plan-reminder-title">Save Your Evaluation Plan</h3>
+                          <h3 id="save-plan-reminder-title">Save Your Working Evaluation Plan</h3>
                           <p id="save-plan-reminder-description">
                             Before continuing, we recommend saving your plan as both an editable JSON project file (for further editing) and a reader-friendly PDF (for sharing or submission). Your work is also saved in this browser when storage is available.
                           </p>
@@ -16044,7 +16287,7 @@
                         <button type="button" className="button" onClick={() => {
                           setShowSaveReminder(false);
                           setShowPrintOptions(true);
-                        }}>Save &amp; Print Plan</button>
+                        }}>Save &amp; Print Working Plan</button>
                         <a className="button secondary" href="#resources">Continue to Resources</a>
                         <button type="button" className="text-action-button quiet"
                           onClick={() => setShowSaveReminder(false)}>Stay on Working Evaluation Plan</button>
@@ -16053,13 +16296,28 @@
                   </div>
                 )}
 
-                <div className="plan-builder-layout">
+                <div className="plan-view-controls" role="group" aria-label="Working plan views">
+                  {[["outcome", "By outcome"], ["holder", "By interest holder"], ["strategy", "By strategy"], ["review", `Review needed (${reviewCount})`]].map(([id, label]) =>
+                    <button key={id} type="button" aria-pressed={planView === id} className={id === "review" && reviewCount ? "has-review-items" : ""} onClick={() => setPlanView(id)}>{label}</button>
+                  )}
+                </div>
+                {planView !== "outcome" ? (
+                  <PlanTouchpointSummary view={planView} selectedOutcomes={selectedOutcomes} touchpoints={touchpoints}
+                    strategyHolderAssignmentProps={strategyHolderAssignmentProps} interestHolderDetails={interestHolderDetails}
+                    customInterestHolderGroups={customInterestHolderGroups} onEditOutcome={editPlanOutcome} onEditStrategy={editPlanOutcome} />
+                ) : <div className="plan-builder-layout">
                   <aside className="plan-builder-sidebar" aria-label="Implementation outcomes">
                     <div className="plan-builder-sidebar-label">Review plan by outcome</div>
-                    {OUTCOME_DISPLAY_ITEMS.map((outcome) => {
+                    {[
+                      ["Included outcomes", selectedOutcomes],
+                      ["Not included", OUTCOME_DISPLAY_ITEMS.filter((outcome) => !selectedOutcomeSet.has(outcome.id))]
+                    ].map(([label, items]) => (
+                      <React.Fragment key={label}>
+                      <div className="plan-sidebar-outcome-group">{label} ({items.length})</div>
+                      {items.map((outcome) => {
                       const isIncluded = selectedOutcomeSet.has(outcome.id);
                       return (
-                        <div key={outcome.id} className={`plan-outcome-nav-item ${OUTCOME_CATEGORY_CLASS[outcome.relevance?.tag] || ""}`}>
+                        <div key={outcome.id} className={`plan-outcome-nav-item ${isIncluded ? "is-included" : "is-excluded"} ${OUTCOME_CATEGORY_CLASS[outcome.relevance?.tag] || ""}`}>
                           <button
                             className={`plan-outcome-nav-button ${activeOutcome?.id === outcome.id ? " is-active" : ""}`}
                             type="button"
@@ -16075,6 +16333,8 @@
                         </div>
                       );
                     })}
+                      </React.Fragment>
+                    ))}
                   </aside>
 
                   {activeOutcome && (() => {
@@ -16083,12 +16343,49 @@
                     const recommendationIds = new Set(
                       (OUTCOME_INTEREST_HOLDER_RECOMMENDATIONS[activeOutcome.id] || []).map((item) => item.groupId)
                     );
-                    const allHolderGroups = Object.values(INTEREST_HOLDER_GROUPS_BY_ID)
-                      .sort((a,b) => Number(selectedHolderSet.has(b.id)) - Number(selectedHolderSet.has(a.id)));
+                    const allHolderGroups = Object.values(INTEREST_HOLDER_GROUPS_BY_ID);
+                    const selectedCustomIds = new Set(customInterestHolderSelections[activeOutcome.id] || []);
+                    const selectedCustomGroups = customInterestHolderGroups.filter((group) => selectedCustomIds.has(group.id))
+                      .map((group) => ({ ...group, label: group.name, isCustom: true }));
+                    const selectedGroups = [...allHolderGroups.filter((group) => selectedHolderSet.has(group.id)), ...selectedCustomGroups];
+                    const unselectedGroups = allHolderGroups.filter((group) => !selectedHolderSet.has(group.id));
                     const outcomeStrategySelections = evaluationStrategySelections[activeOutcome.id] || {};
+                    const renderHolder = (group, isSelected) => (
+                      <PlanInterestHolderCard key={group.id} outcomeId={activeOutcome.id} group={group} isSelected={isSelected}
+                        isRecommended={recommendationIds.has(group.id)}
+                        details={group.isCustom ? { ...interestHolderDetails[activeOutcome.id]?.[group.id], notes: interestHolderDetails[activeOutcome.id]?.[group.id]?.notes ?? group.note ?? "" } : interestHolderDetails[activeOutcome.id]?.[group.id] || {}}
+                        onToggle={group.isCustom ? handleBuilderToggleCustomInterestHolder : handleBuilderToggleInterestHolder}
+                        onUpdateDetail={onUpdateInterestHolderDetail} onDeleteCustom={group.isCustom ? onRemoveCustomInterestHolder : undefined} />
+                    );
+                    const renderStrategies = (selectedOnly) => EVALUATION_STRATEGY_GROUPS.map((strategyGroup) => {
+                      const selectedIds = new Set(outcomeStrategySelections[strategyGroup.id] || []);
+                      const strategies = strategyGroup.strategies.filter((strategy) =>
+                        strategy.outcomeId === activeOutcome.id && selectedIds.has(strategy.id) === selectedOnly);
+                      const showInterview = strategyGroup.id === "qualitative" && selectedIds.has(INTERVIEW_STRATEGY.id) === selectedOnly;
+                      if (!strategies.length && !showInterview) return null;
+                      return <div className="plan-strategy-category" key={strategyGroup.id}>
+                        <div className="plan-strategy-category-header"><h4>{strategyGroup.title}</h4></div>
+                        <div className="plan-selected-list">
+                          {showInterview && <PlanInterviewStrategyCard
+                            outcomeId={activeOutcome.id} holderAssignment={strategyHolderAssignmentProps(activeOutcome.id, INTERVIEW_STRATEGY.id)}
+                            isSelected={selectedOnly} selectedPromptIds={interviewPromptSelections[activeOutcome.id] || []}
+                            customPrompts={customInterviewPrompts[activeOutcome.id] || []}
+                            note={evaluationStrategyNotes[activeOutcome.id]?.[INTERVIEW_STRATEGY.id] || ""}
+                            onToggleStrategy={handleBuilderToggleEvaluationStrategy} onTogglePrompt={handleBuilderToggleInterviewPrompt}
+                            onAddCustomPrompt={handleBuilderAddCustomInterviewPrompt} onRemoveCustomPrompt={onRemoveCustomInterviewPrompt} onUpdateNote={onUpdateEvaluationStrategyNote} />}
+                          {strategies.map((strategy) => <EvaluationStrategyRow key={strategy.id}
+                            strategy={strategy} outcomeId={activeOutcome.id} groupId={strategyGroup.id}
+                            holderAssignment={strategyHolderAssignmentProps(activeOutcome.id, strategy.id)}
+                            isSelected={selectedOnly} note={evaluationStrategyNotes[activeOutcome.id]?.[strategy.id] || ""}
+                            onToggle={handleBuilderToggleEvaluationStrategy} onUpdateNote={onUpdateEvaluationStrategyNote} compactWhenUnselected />)}
+                        </div>
+                      </div>;
+                    });
+                    const selectedStrategyCount = Object.values(outcomeStrategySelections).reduce((sum, ids) => sum + ids.length, 0);
+                    const availableStrategyCount = 1 + EVALUATION_STRATEGY_GROUPS.reduce((sum, group) => sum + group.strategies.filter((strategy) => strategy.outcomeId === activeOutcome.id).length, 0);
 
                     return (
-                      <article className={`plan-workspace-card ${OUTCOME_CATEGORY_CLASS[activeOutcome.relevance?.tag] || ""}`}>
+                      <article key={activeOutcome.id} id={`plan-workspace-${activeOutcome.id}`} tabIndex={-1} className={`plan-workspace-card ${OUTCOME_CATEGORY_CLASS[activeOutcome.relevance?.tag] || ""}`}>
                         <header className="plan-workspace-heading">
                           <div className="eyebrow">Implementation outcome</div>
                           <h2>{activeOutcome.name}</h2>
@@ -16100,106 +16397,44 @@
                           <div className="plan-section-heading">
                             <h3 id={`plan-holders-${activeOutcome.id}`}>Interest holders</h3>
                             <p>
-                              Your selected interest holders appear first with their project-specific notes. Other scaffold groups remain available by name for further refinement.
+                              Selected groups and saved notes are shown below. Use Add more interest holders to browse the scaffold, reuse a custom group, or add a new one.
                             </p>
                           </div>
 
-                          <div className="plan-all-options-grid">
-                            {allHolderGroups.map((group) => (
-                              <PlanInterestHolderCard
-                                key={group.id}
-                                outcomeId={activeOutcome.id}
-                                group={group}
-                                isSelected={selectedHolderSet.has(group.id)}
-                                isRecommended={recommendationIds.has(group.id)}
-                                details={interestHolderDetails[activeOutcome.id]?.[group.id] || {}}
-                                onToggle={handleBuilderToggleInterestHolder}
-                                onUpdateDetail={onUpdateInterestHolderDetail}
-                              />
-                            ))}
-                          </div>
-
-                          <CustomInterestHolderPanel
-                            activeOutcome={activeOutcome}
-                            customGroups={customInterestHolderGroups}
-                            customSelections={customInterestHolderSelections}
-                            onAddCustomGroup={handleBuilderAddCustomInterestHolder}
-                            onToggleCustomGroup={handleBuilderToggleCustomInterestHolder}
-                            onRemoveCustomGroup={onRemoveCustomInterestHolder}
-                            mode="plan"
-                            builtInDetails={interestHolderDetails[activeOutcome.id] || {}}
-                            onUpdateBuiltInDetail={onUpdateInterestHolderDetail}
-                          />
+                          {selectedGroups.length > 0 ? <div className="plan-all-options-grid">
+                            {selectedGroups.map((group) => renderHolder(group, true))}
+                          </div> : <p className="plan-empty-state">No interest holders selected for this outcome yet.</p>}
+                          <details className="plan-add-panel plan-add-more">
+                            <summary>Add more interest holders ({unselectedGroups.length} scaffold groups)</summary>
+                            <div className="plan-all-options-grid">
+                              {unselectedGroups.map((group) => renderHolder(group, false))}
+                            </div>
+                            <CustomInterestHolderPanel activeOutcome={activeOutcome}
+                              customGroups={customInterestHolderGroups} customSelections={customInterestHolderSelections}
+                              onAddCustomGroup={handleBuilderAddCustomInterestHolder} onToggleCustomGroup={handleBuilderToggleCustomInterestHolder}
+                              onRemoveCustomGroup={onRemoveCustomInterestHolder} mode="plan" selectedGroupsShownAbove
+                              builtInDetails={interestHolderDetails[activeOutcome.id] || {}} onUpdateBuiltInDetail={onUpdateInterestHolderDetail} />
+                          </details>
                         </section>
 
                         <section className="plan-content-section" aria-labelledby={`plan-strategies-${activeOutcome.id}`}>
                           <div className="plan-section-heading">
                             <h3 id={`plan-strategies-${activeOutcome.id}`}>Evaluation strategies</h3>
                             <p>
-                              Selected strategies show details, instruments, resources, notes, and interview prompts when applicable. Unselected options show their names until you select them.
+                              Selected strategies show their details, linked interest holders, saved notes, and interview prompts when applicable. Browse additional options using Add more strategies.
                             </p>
                           </div>
 
-                          {EVALUATION_STRATEGY_GROUPS.map((strategyGroup) => {
-                            const selectedIds = new Set(outcomeStrategySelections[strategyGroup.id] || []);
-                            const availableStrategies = strategyGroup.strategies.filter(
-                              (strategy) => strategy.outcomeId === activeOutcome.id
-                            );
-                            const interviewSelected =
-                              strategyGroup.id === "qualitative" && selectedIds.has(INTERVIEW_STRATEGY.id);
-
-                            return (
-                              <div className="plan-strategy-category" key={strategyGroup.id}>
-                                <div className="plan-strategy-category-header">
-                                  <h4>{strategyGroup.title}</h4>
-                                </div>
-
-                                <div className="plan-selected-list">
-                                  {strategyGroup.id === "qualitative" && (
-                                    <PlanInterviewStrategyCard
-                                      outcomeId={activeOutcome.id}
-                                      holderAssignment={strategyHolderAssignmentProps(activeOutcome.id, INTERVIEW_STRATEGY.id)}
-                                      isSelected={interviewSelected}
-                                      selectedPromptIds={interviewPromptSelections[activeOutcome.id] || []}
-                                      customPrompts={customInterviewPrompts[activeOutcome.id] || []}
-                                      note={evaluationStrategyNotes[activeOutcome.id]?.[INTERVIEW_STRATEGY.id] || ""}
-                                      onToggleStrategy={handleBuilderToggleEvaluationStrategy}
-                                      onTogglePrompt={handleBuilderToggleInterviewPrompt}
-                                      onAddCustomPrompt={handleBuilderAddCustomInterviewPrompt}
-                                      onRemoveCustomPrompt={onRemoveCustomInterviewPrompt}
-                                      onUpdateNote={onUpdateEvaluationStrategyNote}
-                                    />
-                                  )}
-
-                                  {availableStrategies.sort((a,b) => Number(selectedIds.has(b.id)) - Number(selectedIds.has(a.id))).map((strategy) => (
-                                    <EvaluationStrategyRow
-                                      key={strategy.id}
-                                      strategy={strategy}
-                                      outcomeId={activeOutcome.id}
-                                      groupId={strategyGroup.id}
-                                      holderAssignment={strategyHolderAssignmentProps(activeOutcome.id, strategy.id)}
-                                      isSelected={selectedIds.has(strategy.id)}
-                                      note={evaluationStrategyNotes[activeOutcome.id]?.[strategy.id] || ""}
-                                      onToggle={handleBuilderToggleEvaluationStrategy}
-                                      onUpdateNote={onUpdateEvaluationStrategyNote}
-                                      compactWhenUnselected
-                                    />
-                                  ))}
-
-                                  {availableStrategies.length === 0 && strategyGroup.id !== "qualitative" && (
-                                    <div className="plan-empty-state">
-                                      No additional {strategyGroup.id} strategies are currently listed for {activeOutcome.name}.
-                                    </div>
-                                  )}
-                                </div>
-                              </div>
-                            );
-                          })}
+                          {selectedStrategyCount ? renderStrategies(true) : <p className="plan-empty-state">No strategies selected for this outcome yet.</p>}
+                          <details className="plan-add-panel plan-add-more">
+                            <summary>Add more strategies ({Math.max(0, availableStrategyCount - selectedStrategyCount)} available)</summary>
+                            {availableStrategyCount > selectedStrategyCount ? renderStrategies(false) : <p className="plan-empty-state">All listed strategies have been selected.</p>}
+                          </details>
                         </section>
                       </article>
                     );
                   })()}
-                </div>
+                </div>}
 
                 <section
                   className="global-reflection-panel plan-reflection-summary"
@@ -16260,6 +16495,8 @@
                   </div>
                 </section>
 
+                <DesignRefinementWorksheet entries={designRefinementEntries} onChange={onChangeDesignRefinementEntries} />
+
                 <div className="next-step interest-next-step has-step-navigation">
                   <div className="next-step-back">
                     <PageLink route="evaluation-strategies" secondary>
@@ -16295,6 +16532,7 @@
 
               <PlanPrintSummary
                 strategyHolderAssignmentProps={strategyHolderAssignmentProps}
+                designRefinementEntries={designRefinementEntries}
                 projectName={projectName}
                 selectedOutcomes={selectedOutcomes}
                 interestHolderSelections={interestHolderSelections}
@@ -16790,6 +17028,7 @@
       implementationOutcomesReflection: "",
       interestHoldersReflection: "",
       evaluationStrategiesReflection: "",
+      designRefinementEntries: [],
     };
 
     function isRecord(value) {
@@ -16825,6 +17064,9 @@
             items.every((item) => isRecord(item) &&
               typeof item.id === "string" && typeof item.title === "string" &&
               typeof item.question === "string"))) return false;
+      if (project.designRefinementEntries !== undefined &&
+          (!Array.isArray(project.designRefinementEntries) || !project.designRefinementEntries.every((entry) =>
+            isRecord(entry) && typeof entry.id === "string" && DESIGN_REFINEMENT_FIELDS.every((field) => typeof entry[field.id] === "string")))) return false;
       return ["implementationOutcomesReflection", "interestHoldersReflection", "evaluationStrategiesReflection"]
         .every((key) => typeof project[key] === "string");
     }
@@ -16834,7 +17076,7 @@
           file.version !== MID_DESIGN_PROJECT_VERSION || !isValidProject(file.project)) {
         throw new Error("This is not a compatible Mid-Design Evaluation Guide project (.json) file.");
       }
-      return { ...file.project, evaluationStrategyHolderLinks: file.project.evaluationStrategyHolderLinks || {} };
+      return { ...file.project, evaluationStrategyHolderLinks: file.project.evaluationStrategyHolderLinks || {}, designRefinementEntries: file.project.designRefinementEntries || [] };
     }
     function getLocalProject() {
       try {
@@ -16892,6 +17134,7 @@
         useState(initialProject.interestHoldersReflection);
       const [evaluationStrategiesReflection, setEvaluationStrategiesReflection] =
         useState(initialProject.evaluationStrategiesReflection);
+      const [designRefinementEntries, setDesignRefinementEntries] = useState(initialProject.designRefinementEntries || []);
 
       // Every editable choice and note is saved as one project, regardless of page.
       const projectData = {
@@ -16899,7 +17142,7 @@
         interestHolderDetails, customInterestHolderGroups, customInterestHolderSelections,
         evaluationStrategySelections, evaluationStrategyHolderLinks, evaluationStrategyNotes, interviewPromptSelections,
         customInterviewPrompts, implementationOutcomesReflection,
-        interestHoldersReflection, evaluationStrategiesReflection,
+        interestHoldersReflection, evaluationStrategiesReflection, designRefinementEntries,
       };
 
       useEffect(() => {
@@ -16915,18 +17158,16 @@
           interestHolderDetails, customInterestHolderGroups, customInterestHolderSelections,
           evaluationStrategySelections, evaluationStrategyHolderLinks, evaluationStrategyNotes, interviewPromptSelections,
           customInterviewPrompts, implementationOutcomesReflection,
-          interestHoldersReflection, evaluationStrategiesReflection]);
+          interestHoldersReflection, evaluationStrategiesReflection, designRefinementEntries]);
 
       function saveEditableProject() {
         try {
-          const filenameBase = (projectName.trim() || "Mid-Design-Evaluation")
-            .replace(/[^a-zA-Z0-9_-]+/g, "-").replace(/^-+|-+$/g, "")
-            .slice(0, 70) || "Mid-Design-Evaluation";
+          const filenameBase = workingPlanFilenameBase(projectName);
           const data = new Blob([packageProject(projectData)], { type: "application/json;charset=utf-8" });
           const url = URL.createObjectURL(data);
           const link = document.createElement("a");
           link.href = url;
-          link.download = `${filenameBase}-Working-Evaluation-Plan.json`;
+          link.download = `${filenameBase}.json`;
           document.body.appendChild(link);
           link.click();
           link.remove();
@@ -16966,6 +17207,7 @@
           setImplementationOutcomesReflection(imported.implementationOutcomesReflection);
           setInterestHoldersReflection(imported.interestHoldersReflection);
           setEvaluationStrategiesReflection(imported.evaluationStrategiesReflection);
+          setDesignRefinementEntries(imported.designRefinementEntries);
           setProjectNotice(`Project loaded${imported.projectName ? ": " + imported.projectName : ""}. You can continue editing.`);
           setRoute("final-plan");
           window.location.hash = "#final-plan";
@@ -17428,6 +17670,8 @@
         currentPage = (
           <DevelopEvaluationPlanPage
             strategyHolderAssignmentProps={strategyHolderAssignmentProps}
+            designRefinementEntries={designRefinementEntries}
+            onChangeDesignRefinementEntries={setDesignRefinementEntries}
             projectName={projectName}
             onProjectNameChange={setProjectName}
             saveStatus={saveStatus}
